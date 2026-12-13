@@ -1,26 +1,363 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ==========================================================================
+   F1 DATABOOK — DESIGN TOKENS
+   ========================================================================== */
+
+@theme {
+  /* --- Colour: Core Neutrals --- */
+  --color-black: #0A0A0A;
+  --color-charcoal: #141414;
+  --color-graphite: #1E1E1E;
+  --color-off-white: #F5F5F0;
+  --color-muted-grey: #8A8A8A;
+  --color-border: #2A2A2A;
+
+  /* --- Colour: Accent Red --- */
+  --color-red-primary: #E10600;
+  --color-red-muted: #B30500;
+  --color-red-subtle: #3D0A0A;
+
+  /* --- Colour: Team Accents (contextual) --- */
+  --color-mercedes: #00D2BE;
+  --color-red-bull: #1E41FF;
+  --color-ferrari: #DC0000;
+  --color-mclaren: #FF8700;
+  --color-aston-martin: #006F62;
+  --color-alpine: #0090FF;
+  --color-williams: #005AFF;
+  --color-rb: #6692FF;
+  --color-sauber: #00E701;
+  --color-haas: #B6BABD;
+
+  /* --- Colour: Semantic --- */
+  --color-background: var(--color-black);
+  --color-surface: var(--color-charcoal);
+  --color-surface-elevated: var(--color-graphite);
+  --color-text-primary: var(--color-off-white);
+  --color-text-secondary: var(--color-muted-grey);
+  --color-text-inverse: var(--color-black);
+  --color-accent: var(--color-red-primary);
+  --color-accent-hover: var(--color-red-muted);
+  --color-accent-subtle: var(--color-red-subtle);
+  --color-border-default: var(--color-border);
+
+  /* --- Typography: Font Families --- */
+  --font-display: "Anton", "Bebas Neue", sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  /* --- Typography: Scale (clamp fluid) --- */
+  --text-display-xl: clamp(4rem, 12vw, 14rem);
+  --text-display-lg: clamp(3rem, 8vw, 7rem);
+  --text-display-md: clamp(2rem, 5vw, 4rem);
+  --text-heading-xl: clamp(1.5rem, 3vw, 2.5rem);
+  --text-heading-lg: clamp(1.25rem, 2.5vw, 2rem);
+  --text-heading-md: 1.125rem;
+  --text-body-lg: 1.125rem;
+  --text-body: 1rem;
+  --text-body-sm: 0.875rem;
+  --text-label: 0.75rem;
+  --text-micro: 0.625rem;
+
+  /* --- Typography: Line Heights --- */
+  --leading-tight: 0.95;
+  --leading-snug: 1.0;
+  --leading-normal: 1.15;
+  --leading-relaxed: 1.2;
+  --leading-body: 1.6;
+  --leading-meta: 1.4;
+
+  /* --- Typography: Weights --- */
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* --- Spacing Scale (base 4px) --- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+
+  /* --- Container Widths --- */
+  --container-sm: 640px;
+  --container-md: 768px;
+  --container-lg: 1024px;
+  --container-xl: 1280px;
+  --container-2xl: 1536px;
+  --container-full: 100%;
+
+  /* --- Border Radius --- */
+  --radius-none: 0;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --radius-full: 9999px;
+
+  /* --- Motion: Durations --- */
+  --duration-instant: 0ms;
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+  --duration-slow: 500ms;
+  --duration-slower: 800ms;
+  --duration-cinematic: 1200ms;
+
+  /* --- Motion: Easings --- */
+  --ease-linear: linear;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.87, 0, 0.13, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-sharp: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* --- Shadows --- */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.3);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.4);
+  --shadow-glow: 0 0 40px -10px rgb(225 6 0 / 0.4);
+  --shadow-glow-team: 0 0 40px -10px var(--team-colour, rgb(225 6 0 / 0.4));
+
+  /* --- Z-Index Scale --- */
+  --z-base: 0;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-fixed: 300;
+  --z-modal-backdrop: 400;
+  --z-modal: 500;
+  --z-popover: 600;
+  --z-tooltip: 700;
+  --z-toast: 800;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ==========================================================================
+   BASE STYLES
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: var(--font-weight-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ==========================================================================
+   TYPOGRAPHY UTILITIES
+   ========================================================================== */
+
+.font-display {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-normal);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.text-display-xl { font-size: var(--text-display-xl); line-height: var(--leading-tight); }
+.text-display-lg { font-size: var(--text-display-lg); line-height: var(--leading-tight); }
+.text-display-md { font-size: var(--text-display-md); line-height: var(--leading-snug); }
+.text-heading-xl { font-size: var(--text-heading-xl); line-height: var(--leading-normal); }
+.text-heading-lg { font-size: var(--text-heading-lg); line-height: var(--leading-normal); }
+.text-heading-md { font-size: var(--text-heading-md); line-height: var(--leading-relaxed); }
+.text-body-lg { font-size: var(--text-body-lg); line-height: var(--leading-body); }
+.text-body { font-size: var(--text-body); line-height: var(--leading-body); }
+.text-body-sm { font-size: var(--text-body-sm); line-height: var(--leading-meta); }
+.text-label { font-size: var(--text-label); line-height: var(--leading-meta); font-weight: var(--font-weight-medium); text-transform: uppercase; letter-spacing: 0.1em; }
+.text-micro { font-size: var(--text-micro); line-height: var(--leading-meta); }
+
+/* ==========================================================================
+   COLOUR UTILITIES
+   ========================================================================== */
+
+.bg-background { background-color: var(--color-background); }
+.bg-surface { background-color: var(--color-surface); }
+.bg-surface-elevated { background-color: var(--color-surface-elevated); }
+.bg-accent { background-color: var(--color-accent); }
+.bg-accent-subtle { background-color: var(--color-accent-subtle); }
+
+.text-primary { color: var(--color-text-primary); }
+.text-secondary { color: var(--color-text-secondary); }
+.text-accent { color: var(--color-accent); }
+.text-inverse { color: var(--color-text-inverse); }
+
+.border-default { border-color: var(--color-border-default); }
+
+/* Team colour utilities (applied via inline style or class) */
+.team-mercedes { --team-colour: var(--color-mercedes); }
+.team-red-bull { --team-colour: var(--color-red-bull); }
+.team-ferrari { --team-colour: var(--color-ferrari); }
+.team-mclaren { --team-colour: var(--color-mclaren); }
+.team-aston-martin { --team-colour: var(--color-aston-martin); }
+.team-alpine { --team-colour: var(--color-alpine); }
+.team-williams { --team-colour: var(--color-williams); }
+.team-rb { --team-colour: var(--color-rb); }
+.team-sauber { --team-colour: var(--color-sauber); }
+.team-haas { --team-colour: var(--color-haas); }
+
+/* ==========================================================================
+   LAYOUT UTILITIES
+   ========================================================================== */
+
+.container-sm { max-width: var(--container-sm); margin-inline: auto; padding-inline: var(--space-6); }
+.container-md { max-width: var(--container-md); margin-inline: auto; padding-inline: var(--space-6); }
+.container-lg { max-width: var(--container-lg); margin-inline: auto; padding-inline: var(--space-6); }
+.container-xl { max-width: var(--container-xl); margin-inline: auto; padding-inline: var(--space-6); }
+.container-2xl { max-width: var(--container-2xl); margin-inline: auto; padding-inline: var(--space-6); }
+.container-full { width: var(--container-full); padding-inline: var(--space-6); }
+
+/* ==========================================================================
+   ANIMATION UTILITIES
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Focus visible for accessibility */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Selection styles */
+::selection {
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+}
+
+/* ==========================================================================
+   SCROLLBAR STYLING
+   ========================================================================== */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-muted-grey);
+}
+
+/* ==========================================================================
+   UTILITY: GRADIENTS
+   ========================================================================== */
+
+.gradient-radial {
+  background: radial-gradient(ellipse at center, var(--color-surface) 0%, var(--color-background) 70%);
+}
+
+.gradient-conic {
+  background: conic-gradient(from 0deg, var(--color-accent), var(--color-red-muted), var(--color-accent));
+}
+
+.gradient-team {
+  background: radial-gradient(ellipse at center, var(--team-colour, var(--color-accent)) 0%, transparent 70%);
+}
+
+/* ==========================================================================
+   UTILITY: TEXT GRADIENT
+   ========================================================================== */
+
+.text-gradient-accent {
+  background: linear-gradient(135deg, var(--color-off-white) 0%, var(--color-muted-grey) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-team {
+  background: linear-gradient(135deg, var(--team-colour, var(--color-accent)) 0%, color-mix(in srgb, var(--team-colour, var(--color-accent)) 70%, transparent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ==========================================================================
+   UTILITY: CLIP PATH ANIMATIONS
+   ========================================================================== */
+
+.clip-reveal-horizontal {
+  clip-path: inset(0 100% 0 0);
+}
+
+.clip-reveal-vertical {
+  clip-path: inset(100% 0 0 0);
+}
+
+.clip-reveal-none {
+  clip-path: inset(0 0 0 0);
+}
+
+/* Slide down animation for expandable sections */
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-down {
+  animation: slide-down 0.3s ease-out forwards;
 }

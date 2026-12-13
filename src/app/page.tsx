@@ -1,69 +1,177 @@
-import Image from "next/image";
+import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
+import { HomeHero } from "./_components/HomeHero";
+import { HomeSeasonStats } from "./_components/HomeSeasonStats";
+import { HomeFeaturedTeams } from "./_components/HomeFeaturedTeams";
+import { HomeChampionshipStandings } from "./_components/HomeChampionshipStandings";
+import { HomeSelectedCircuits } from "./_components/HomeSelectedCircuits";
+import { HomeEditorial } from "./_components/HomeEditorial";
+import { Container } from "@/components/ui/Container";
+import { Section } from "@/components/ui/Container";
+import { getAllTeams } from "@/server/services/teams";
+import { getChampionshipSeason, type ChampionshipStanding } from "@/server/services/championship";
+import { getAllCircuits, type Circuit } from "@/server/services/circuits";
+import { getRaceCalendar } from "@/server/services/races";
 
-export default function Home() {
+// Use ISR with 1 hour revalidation for dynamic data
+export const revalidate = 3600;
+
+// Use a constant for static generation - update when new season starts
+const CURRENT_SEASON = 2024;
+
+// Type for featured team component
+interface FeaturedTeam {
+  id: string;
+  name: string;
+  fullName: string;
+  colour: string;
+  drivers: string[];
+  stats: { titles: number; wins: number; podiums: number; poles: number };
+}
+
+// Type for championship standings component
+interface DriverStanding {
+  position: number;
+  name: string;
+  teamName: string;
+  teamColour: string;
+  points: number;
+  driverNumber: number;
+  nationality: string;
+}
+
+// Type for selected circuits component
+interface CircuitInfo {
+  id: string;
+  name: string;
+  circuit_short_name: string;
+  country_name: string;
+  country_code: string;
+  location: string;
+  characteristics: {
+    length: number;
+    turns: number;
+  };
+}
+
+async function getHomepageData() {
+  const [teams, championship, circuits, calendar] = await Promise.all([
+    getAllTeams(CURRENT_SEASON),
+    getChampionshipSeason(CURRENT_SEASON),
+    getAllCircuits(),
+    getRaceCalendar(CURRENT_SEASON),
+  ]);
+
+  const featuredTeamSlugs = ["mercedes", "red-bull-racing", "ferrari", "mclaren"];
+  const featuredTeamsData = teams.filter(t => featuredTeamSlugs.includes(t.id)).slice(0, 4);
+
+  // Transform teams to match component props
+  const featuredTeams: FeaturedTeam[] = featuredTeamsData.map(t => ({
+    id: t.id,
+    name: t.name,
+    fullName: t.fullName,
+    colour: t.colour,
+    drivers: t.currentDriverNumbers.length > 0 ? [`Driver #${t.currentDriverNumbers[0]}`, `Driver #${t.currentDriverNumbers[1]}`] : ["TBA", "TBA"],
+    stats: {
+      titles: t.championships,
+      wins: t.wins,
+      podiums: t.podiums,
+      poles: t.poles,
+    },
+  }));
+
+  // Transform championship standings
+  const driversStandings: DriverStanding[] = (championship?.driversStandings.slice(0, 5) || []).map(d => ({
+    position: d.position,
+    name: d.name,
+    teamName: d.teamName || "Unknown",
+    teamColour: d.teamColour || "#666666",
+    points: d.points,
+    driverNumber: d.driverNumber || 0,
+    nationality: d.nationality || "XXX",
+  }));
+
+  // Transform circuits
+  const selectedCircuits: CircuitInfo[] = circuits
+    .filter(c => ["Bahrain", "Jeddah", "Melbourne", "Suzuka", "Austin", "Sao Paulo"].includes(c.name))
+    .slice(0, 6)
+    .map(c => ({
+      id: c.id,
+      name: c.name,
+      circuit_short_name: c.name,
+      country_name: c.country,
+      country_code: c.countryCode,
+      location: c.city,
+      characteristics: {
+        length: c.length,
+        turns: c.corners,
+      },
+    }));
+
+  const seasonStats = [
+    { value: teams.length, label: "Teams", prefix: "", suffix: "" },
+    { value: championship?.driversStandings.length || 20, label: "Drivers", prefix: "", suffix: "" },
+    { value: calendar.length, label: "Races", prefix: "", suffix: "" },
+    { value: new Set(championship?.driversStandings.map(d => d.teamId).filter(Boolean)).size || 7, label: "Champions", prefix: "", suffix: "" },
+  ];
+
+  return {
+    seasonStats,
+    featuredTeams,
+    driversStandings,
+    selectedCircuits,
+    season: CURRENT_SEASON,
+    totalRaces: calendar.length,
+  };
+}
+
+export default async function HomePage() {
+  const data = await getHomepageData();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+    <div className="min-h-screen bg-background">
+      <Header />
+
+      <main className="flex-1 pt-16">
+        <Container size="2xl">
+          <HomeHero />
+
+          <Section paddingY="lg" background="surface">
+            <Container size="xl">
+            <HomeSeasonStats stats={data.seasonStats} />
+          </Container>
+        </Section>
+
+        <Section paddingY="xl" background="default">
+          <Container size="2xl">
+            <HomeFeaturedTeams teams={data.featuredTeams} />
+          </Container>
+        </Section>
+
+        <Section paddingY="xl" background="surface">
+          <Container size="xl">
+            <HomeChampionshipStandings
+              standings={data.driversStandings}
+              season={data.season}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+          </Container>
+        </Section>
+
+        <Section paddingY="xl" background="default">
+          <Container size="2xl">
+            <HomeSelectedCircuits circuits={data.selectedCircuits} />
+          </Container>
+        </Section>
+
+        <Section paddingY="xl" background="gradient">
+          <Container size="xl">
+            <HomeEditorial />
+          </Container>
+        </Section>
+        </Container>
       </main>
+
+      <Footer />
     </div>
   );
 }
