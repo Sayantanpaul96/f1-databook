@@ -133,7 +133,7 @@ export default async function HomePage() {
       <Header />
 
       <main className="flex-1 pt-16">
-        <Container size="2xl">
+        <Container size="xl">
           <HomeHero />
 
           <Section paddingY="lg" background="surface">

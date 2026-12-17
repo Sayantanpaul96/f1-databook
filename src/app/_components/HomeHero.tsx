@@ -59,7 +59,7 @@ export function HomeHero() {
       <div className="absolute inset-0 z-0">
         <div className="relative h-full w-full">
           <ImageReveal
-            src="https://unsplash.com/photos/race-car-on-track-with-curbs-M5s9Ffs1KqU"
+            src="https://images.unsplash.com/photo-1614949194403-9602bdc14a3a?q=80&w=1471&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
             alt="Formula 1 car on track"
             variant="horizontal"
             duration={1.5}
@@ -74,7 +74,7 @@ export function HomeHero() {
           <h1
             ref={titleRef}
             id="hero-title"
-            className="font-display text-display-xl text-primary leading-tight"
+            className="font-display text-display-xl text-primary leading-tight mt-6"
             style={{ opacity: 0, transform: "translateY(60px) rotateX(-15deg)" }}
           >
             FORMULA ONE

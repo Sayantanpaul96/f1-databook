@@ -2,7 +2,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Container, Section } from "@/components/ui/Container";
 import { notFound } from "next/navigation";
-import { getTeam, getTeamSeasonStats, getTeamHistory } from "@/server/services/teams";
+import { getTeam, getAllTeams, getTeamSeasonStats, getTeamHistory } from "@/server/services/teams";
 import { TeamHero } from "./_components/TeamHero";
 import { TeamStats } from "./_components/TeamStats";
 import { TeamDriverLineup } from "./_components/TeamDriverLineup";
@@ -13,9 +13,10 @@ interface TeamPageProps {
   params: Promise<{ id: string }>;
 }
 
-// Use dynamic rendering with ISR instead of static generation at build time
-export const dynamic = 'force-dynamic';
-export const revalidate = 3600;
+export async function generateStaticParams() {
+  const teams = await getAllTeams();
+  return teams.map(team => ({ id: team.id }));
+}
 
 async function getTeamPageData(teamId: string) {
   const [team, seasonStats, history] = await Promise.all([

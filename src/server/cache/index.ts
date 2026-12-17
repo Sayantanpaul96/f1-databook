@@ -96,3 +96,23 @@ export const cacheKeys = {
   calendar: (year: number) => ["calendar", year].join(":"),
   race: (meetingKey: number, sessionKey?: number) => ["race", meetingKey, sessionKey].filter(Boolean).join(":"),
 } as const;
+
+// Cache statistics for health monitoring
+export function getCacheStats(): { entries: number; memoryEstimateKb: number } {
+  let entries = 0;
+  let memoryEstimateKb = 0;
+  const now = Date.now();
+
+  for (const [, value] of memoryCache.entries()) {
+    // Skip expired entries
+    if (now > value.expires) continue;
+    entries++;
+    try {
+      memoryEstimateKb += JSON.stringify(value.data).length / 1024;
+    } catch {
+      memoryEstimateKb += 1;
+    }
+  }
+
+  return { entries, memoryEstimateKb: Math.round(memoryEstimateKb) };
+}
