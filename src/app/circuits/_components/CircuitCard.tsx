@@ -6,10 +6,31 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
 import { Flag } from "@/components/ui/Flag";
 import { Card } from "@/components/ui/Card";
-import type { Circuit } from "@/server/services/circuits";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
+}
+
+interface Circuit {
+  id: string;
+  name: string;
+  fullName: string;
+  country: string;
+  countryCode: string;
+  city: string;
+  length: number;
+  laps: number;
+  corners: number;
+  firstGP: number;
+  lastGP: number;
+  totalRaces: number;
+  description: string;
+  altitude: number;
+  drsZones: number;
+  coordinates: { lat: number; lng: number };
+  lapRecord: { driver: string; team: string; time: string; year: number } | null;
+  type: "permanent" | "street" | "road";
+  imageUrl?: string;
 }
 
 interface CircuitCardProps {
@@ -66,7 +87,7 @@ export function CircuitCard({ circuit, index = 0 }: CircuitCardProps) {
         {circuit.imageUrl ? (
           <img
             src={circuit.imageUrl}
-            alt={circuit.fullName}
+            alt={circuit.name}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             loading="lazy"
           />

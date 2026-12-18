@@ -1,57 +1,205 @@
-import { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { getRace, getRaceLaps, type RaceSession } from "@/server/services/races";
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import Link from "next/link";
 import { Container, Section } from "@/components/ui/Container";
-import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { AlertTriangle, Info } from "lucide-react";
 
-export const revalidate = 3600;
-export const dynamic = 'force-dynamic';
-
-interface RaceLapsPageProps {
-  params: Promise<{ id: string }>;
+interface RaceSession {
+  meetingKey: number;
+  sessionKey: number;
+  name: string;
+  year: number;
 }
 
-async function getRaceData(id: string): Promise<RaceSession | null> {
-  const [meetingKeyStr, sessionKeyStr] = id.split("-");
-  if (!meetingKeyStr || !sessionKeyStr) return null;
+interface Lap {
+  driver_number: number;
+  lap_number: number;
+  lap_duration: number | null;
+  sector_1: number | null;
+  sector_2: number | null;
+  sector_3: number | null;
+  is_pit_out_lap: boolean;
+}
 
+function formatLapTime(ms: number): string {
+  const minutes = Math.floor(ms / 60000);
+  const seconds = ((ms % 60000) / 1000).toFixed(3);
+  return `${minutes}:${seconds.padStart(6, "0")}`;
+}
+
+function formatSectorTime(ms: number): string {
+  return (ms / 1000).toFixed(3);
+}
+
+export default function RaceLapsPage() {
+  const params = useParams();
+  const id = params.id as string;
+  const [meetingKeyStr, sessionKeyStr] = id.split("-");
   const meetingKey = parseInt(meetingKeyStr, 10);
   const sessionKey = parseInt(sessionKeyStr, 10);
 
-  if (isNaN(meetingKey) || isNaN(sessionKey)) return null;
+  const [race, setRace] = useState<RaceSession | null>(null);
+  const [laps, setLaps] = useState<Lap[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notFoundError, setNotFoundError] = useState<string | null>(null);
 
-  return getRace(meetingKey, sessionKey, { retries: 0 });
-}
+  useEffect(() => {
+    async function fetchData() {
+      setLoading(true);
+      setError(null);
+      setNotFoundError(null);
+      try {
+        const [raceRes, lapsRes] = await Promise.all([
+          fetch(`/api/races?action=race&meetingKey=${meetingKey}&sessionKey=${sessionKey}`),
+          fetch(`/api/races?action=laps&sessionKey=${sessionKey}`),
+        ]);
 
-export async function generateMetadata({ params }: RaceLapsPageProps): Promise<Metadata> {
-  const resolvedParams = await params;
-  const race = await getRaceData(resolvedParams.id);
+        if (raceRes.status === 404) {
+          const errData = await raceRes.json();
+          setNotFoundError(errData.error || "Race not found");
+          setLoading(false);
+          return;
+        }
+        if (!raceRes.ok) throw new Error("Failed to fetch race");
 
-  if (!race) {
-    return { title: "Lap Times Not Found - Formula 1" };
+        if (lapsRes.status === 404) {
+          setLaps([]);
+        } else if (!lapsRes.ok) {
+          throw new Error("Failed to fetch laps");
+        } else {
+          const lapsData = await lapsRes.json();
+          setLaps(lapsData);
+        }
+
+        const raceData = await raceRes.json();
+        if (!raceData) {
+          setNotFoundError("Race not found");
+          return;
+        }
+
+        setRace(raceData);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Unknown error");
+      } finally {
+        setLoading(false);
+      }
+    }
+    if (!isNaN(meetingKey) && !isNaN(sessionKey)) {
+      fetchData();
+    }
+  }, [meetingKey, sessionKey]);
+
+  if (loading || isNaN(meetingKey) || isNaN(sessionKey)) {
+    return (
+      <div className="min-h-screen bg-background">
+        <main className="flex-1 pt-16">
+          <Container size="2xl">
+            <Section paddingY="xl" background="gradient">
+              <Container size="2xl">
+                <div className="animate-pulse space-y-8">
+                  <div className="h-8 bg-surface/50 rounded w-1/4" />
+                  <div className="h-12 bg-surface/50 rounded w-1/2" />
+                </div>
+              </Container>
+            </Section>
+            <Section paddingY="xl" background="default">
+              <Container size="2xl">
+                <div className="animate-pulse">
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead>
+                        <tr className="border-b border-border/50 bg-surface/50">
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Driver</th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Lap</th>
+                          <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">Time</th>
+                          <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">S1</th>
+                          <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">S2</th>
+                          <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">S3</th>
+                          <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">Pit Out</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border/30">
+                        {Array.from({ length: 10 }).map((_, i) => (
+                          <tr key={i} className="hover:bg-surface/50 transition-colors">
+                            <td className="px-4 py-3 font-medium text-foreground">—</td>
+                            <td className="px-4 py-3 font-mono text-muted-foreground">—</td>
+                            <td className="px-4 py-3 text-center font-mono font-semibold text-foreground">—</td>
+                            <td className="px-4 py-3 text-center font-mono text-muted-foreground">—</td>
+                            <td className="px-4 py-3 text-center font-mono text-muted-foreground">—</td>
+                            <td className="px-4 py-3 text-center font-mono text-muted-foreground">—</td>
+                            <td className="px-4 py-3 text-center">—</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </Container>
+            </Section>
+          </Container>
+        </main>
+        <Footer />
+      </div>
+    );
   }
 
-  return {
-    title: `${race.name} ${race.year} - Lap Times | Formula 1`,
-    description: `Lap-by-lap times for the ${race.year} ${race.name}. Sector times and lap analysis.`,
-  };
-}
-
-export default async function RaceLapsPage({ params }: RaceLapsPageProps) {
-  const resolvedParams = await params;
-  const race = await getRaceData(resolvedParams.id);
-
-  if (!race) {
-    notFound();
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background">
+        <main className="flex-1 pt-16">
+          <div className="max-w-2xl mx-auto px-6 py-20 text-center">
+            <div className="p-4 bg-destructive/10 rounded-2xl w-fit mx-auto mb-6">
+              <AlertTriangle className="w-10 h-10 text-destructive mx-auto mb-3" />
+            </div>
+            <h1 className="text-2xl font-bold text-foreground mb-3">Failed to Load Data</h1>
+            <p className="text-muted-foreground mb-6">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="px-6 py-3 bg-accent text-accent-foreground rounded-xl font-medium hover:opacity-90 transition-opacity"
+            >
+              Retry
+            </button>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
   }
 
-  const laps = await getRaceLaps(race.sessionKey);
+  if (notFoundError || !race) {
+    return (
+      <div className="min-h-screen bg-background">
+        <main className="flex-1 pt-16">
+          <div className="max-w-2xl mx-auto px-6 py-20 text-center">
+            <div className="p-4 bg-muted/50 rounded-2xl w-fit mx-auto mb-6">
+              <Info className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+            </div>
+            <h1 className="text-2xl font-bold text-foreground mb-3">No Data Available</h1>
+            <p className="text-muted-foreground mb-6">
+              {notFoundError || "No lap time data found for this race."}
+            </p>
+            <p className="text-sm text-muted-foreground/70 mb-8">
+              The race may not have occurred yet or data is not available.
+            </p>
+            <a
+              href="/races"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-background border border-border/50 rounded-xl font-medium text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all"
+            >
+              ← Back to Races
+            </a>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
-
       <main className="flex-1 pt-16">
         <Section paddingY="xl" background="gradient">
           <Container size="2xl">
@@ -67,12 +215,12 @@ export default async function RaceLapsPage({ params }: RaceLapsPageProps) {
                   Lap-by-lap analysis with sector times for every driver.
                 </p>
               </div>
-              <a
+              <Link
                 href={`/races/${race.meetingKey}-${race.sessionKey}`}
                 className="px-6 py-3 bg-background border border-border/50 rounded-xl font-medium text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all"
               >
                 ← Back to Race
-              </a>
+              </Link>
             </div>
           </Container>
         </Section>
@@ -141,14 +289,4 @@ export default async function RaceLapsPage({ params }: RaceLapsPageProps) {
       <Footer />
     </div>
   );
-}
-
-function formatLapTime(ms: number): string {
-  const minutes = Math.floor(ms / 60000);
-  const seconds = ((ms % 60000) / 1000).toFixed(3);
-  return `${minutes}:${seconds.padStart(6, "0")}`;
-}
-
-function formatSectorTime(ms: number): string {
-  return (ms / 1000).toFixed(3);
 }

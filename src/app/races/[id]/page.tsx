@@ -1,72 +1,197 @@
-import { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { getRaceCalendar, getRace, type RaceSession } from "@/server/services/races";
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import Link from "next/link";
 import { RaceHero } from "./_components/RaceHero";
 import { RaceResultsTable } from "./_components/RaceResultsTable";
 import { RaceInfo } from "./_components/RaceInfo";
 import { RaceWeather } from "./_components/RaceWeather";
 import { RaceFastestLaps } from "./_components/RaceFastestLaps";
 import { Container, Section } from "@/components/ui/Container";
-import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { AlertTriangle, Info } from "lucide-react";
 
-export const revalidate = 3600;
-
-interface RacePageProps {
-  params: Promise<{ id: string }>;
+interface RaceResult {
+  position: number;
+  driverId: string;
+  driverNumber: number;
+  driverName: string;
+  driverCode: string;
+  teamId: string;
+  teamName: string;
+  teamColour: string;
+  nationality: string;
+  laps: number;
+  gap: string;
+  interval: string;
+  status: string;
+  points: number;
+  grid: number;
+  fastestLap: boolean;
+  fastestLapTime?: number;
+  fastestLapLap?: number;
+  pitStops: number;
+  tyreStrategy: Array<{ compound: string; laps: number; stint: number }>;
 }
 
-export async function generateStaticParams() {
-  try {
-    const calendar = await getRaceCalendar(2024);
-    const completedRaces = calendar.filter(e => e.hasOccurred && e.sessionType === "Race");
-    return completedRaces.map(event => ({
-      id: `${event.meetingKey}-${event.sessionKey}`,
-    }));
-  } catch {
-    return [];
-  }
+interface RaceSession {
+  meetingKey: number;
+  sessionKey: number;
+  name: string;
+  officialName: string;
+  circuit: string;
+  country: string;
+  location: string;
+  date: string;
+  year: number;
+  round: number;
+  totalLaps: number;
+  raceDistance: number;
+  results: RaceResult[];
+  fastestLap: {
+    driver: string;
+    team: string;
+    time: number;
+    lap: number;
+  } | null;
+  polePosition: {
+    driver: string;
+    team: string;
+    time: number;
+  } | null;
+  weather: {
+    airTemp: number;
+    trackTemp: number;
+    humidity: number;
+    condition: string;
+  } | null;
+  safetyCars: number;
+  redFlags: number;
+  attendance?: number;
 }
 
-async function getRaceData(id: string): Promise<RaceSession | null> {
+function RacePageContent() {
+  const params = useParams();
+  const id = params.id as string;
   const [meetingKeyStr, sessionKeyStr] = id.split("-");
-  if (!meetingKeyStr || !sessionKeyStr) return null;
-
   const meetingKey = parseInt(meetingKeyStr, 10);
   const sessionKey = parseInt(sessionKeyStr, 10);
 
-  if (isNaN(meetingKey) || isNaN(sessionKey)) return null;
+  const [race, setRace] = useState<RaceSession | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notFoundError, setNotFoundError] = useState<string | null>(null);
 
-  // Use retries: 0 for static generation to avoid timeouts
-  return getRace(meetingKey, sessionKey, { retries: 0 });
-}
+  useEffect(() => {
+    async function fetchRace() {
+      setLoading(true);
+      setError(null);
+      setNotFoundError(null);
+      try {
+        const res = await fetch(`/api/races?action=race&meetingKey=${meetingKey}&sessionKey=${sessionKey}`);
 
-export async function generateMetadata({ params }: RacePageProps): Promise<Metadata> {
-  const resolvedParams = await params;
-  const race = await getRaceData(resolvedParams.id);
+        if (res.status === 404) {
+          const errData = await res.json();
+          setNotFoundError(errData.error || "Race not found");
+          setLoading(false);
+          return;
+        }
+        if (!res.ok) throw new Error("Failed to fetch race");
 
-  if (!race) {
-    return { title: "Race Not Found - Formula 1" };
+        const data = await res.json();
+        if (!data) {
+          setNotFoundError("Race not found");
+          return;
+        }
+        setRace(data);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Unknown error");
+      } finally {
+        setLoading(false);
+      }
+    }
+    if (!isNaN(meetingKey) && !isNaN(sessionKey)) {
+      fetchRace();
+    }
+  }, [meetingKey, sessionKey]);
+
+  if (loading || isNaN(meetingKey) || isNaN(sessionKey)) {
+    return (
+      <div className="min-h-screen bg-background">
+        <main className="flex-1 pt-16">
+          <div className="animate-pulse space-y-8 px-6">
+            <div className="h-64 bg-surface/50 rounded-2xl" />
+            <div className="grid lg:grid-cols-3 gap-8">
+              <div className="lg:col-span-2 space-y-8">
+                <div className="h-96 bg-surface/50 rounded-2xl" />
+                <div className="h-48 bg-surface/50 rounded-2xl" />
+              </div>
+              <div className="space-y-6">
+                <div className="h-64 bg-surface/50 rounded-2xl" />
+                <div className="h-48 bg-surface/50 rounded-2xl" />
+              </div>
+            </div>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
   }
 
-  return {
-    title: `${race.name} ${race.year} - Race Result | Formula 1`,
-    description: `Complete race result for the ${race.year} ${race.name}. Finishing positions, fastest laps, pit stops, tyre strategies, weather, and more.`,
-  };
-}
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background">
+        <main className="flex-1 pt-16">
+          <div className="max-w-2xl mx-auto px-6 py-20 text-center">
+            <div className="p-4 bg-destructive/10 rounded-2xl w-fit mx-auto mb-6">
+              <AlertTriangle className="w-10 h-10 text-destructive mx-auto mb-3" />
+            </div>
+            <h1 className="text-2xl font-bold text-foreground mb-3">Failed to Load Data</h1>
+            <p className="text-muted-foreground mb-6">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="px-6 py-3 bg-accent text-accent-foreground rounded-xl font-medium hover:opacity-90 transition-opacity"
+            >
+              Retry
+            </button>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
-export default async function RacePage({ params }: RacePageProps) {
-  const resolvedParams = await params;
-  const race = await getRaceData(resolvedParams.id);
-
-  if (!race) {
-    notFound();
+  if (notFoundError || !race) {
+    return (
+      <div className="min-h-screen bg-background">
+        <main className="flex-1 pt-16">
+          <div className="max-w-2xl mx-auto px-6 py-20 text-center">
+            <div className="p-4 bg-muted/50 rounded-2xl w-fit mx-auto mb-6">
+              <Info className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+            </div>
+            <h1 className="text-2xl font-bold text-foreground mb-3">No Data Available</h1>
+            <p className="text-muted-foreground mb-6">
+              {notFoundError || "No race data found for this selection."}
+            </p>
+            <p className="text-sm text-muted-foreground/70 mb-8">
+              The race may not have occurred yet or data is not available.
+            </p>
+            <a
+              href="/races"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-background border border-border/50 rounded-xl font-medium text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all"
+            >
+              ← Back to Races
+            </a>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
   }
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
-
       <main className="flex-1 pt-16">
         <RaceHero race={race} />
 
@@ -95,30 +220,30 @@ export default async function RacePage({ params }: RacePageProps) {
                 Explore detailed pit stop analysis, lap-by-lap timing, track conditions, and race control messages.
               </p>
               <div className="flex flex-wrap justify-center gap-3">
-                <a
+                <Link
                   href={`/races/${race.meetingKey}-${race.sessionKey}/laps`}
                   className="px-6 py-3 bg-background border border-border/50 rounded-xl text-sm font-medium text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all"
                 >
                   Lap Times
-                </a>
-                <a
+                </Link>
+                <Link
                   href={`/races/${race.meetingKey}-${race.sessionKey}/pit-stops`}
                   className="px-6 py-3 bg-background border border-border/50 rounded-xl text-sm font-medium text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all"
                 >
                   Pit Stops
-                </a>
-                <a
+                </Link>
+                <Link
                   href={`/races/${race.meetingKey}-${race.sessionKey}/tyres`}
                   className="px-6 py-3 bg-background border border-border/50 rounded-xl text-sm font-medium text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all"
                 >
                   Tyre Strategy
-                </a>
-                <a
+                </Link>
+                <Link
                   href={`/races/${race.meetingKey}-${race.sessionKey}/race-control`}
                   className="px-6 py-3 bg-background border border-border/50 rounded-xl text-sm font-medium text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all"
                 >
                   Race Control
-                </a>
+                </Link>
               </div>
             </div>
           </Container>
@@ -128,4 +253,8 @@ export default async function RacePage({ params }: RacePageProps) {
       <Footer />
     </div>
   );
+}
+
+export default function RacePage() {
+  return <RacePageContent />;
 }

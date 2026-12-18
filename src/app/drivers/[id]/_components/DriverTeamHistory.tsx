@@ -6,10 +6,74 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Flag } from "@/components/ui/Flag";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
-import type { Driver, DriverSeasonStats } from "@/server/services/drivers";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
+}
+
+interface Driver {
+  id: string;
+  number: number;
+  code: string;
+  firstName: string;
+  lastName: string;
+  name: string;
+  fullName: string;
+  broadcastName: string;
+  nationality: string;
+  dateOfBirth: string;
+  placeOfBirth: string;
+  debutYear: number;
+  teamId?: string;
+  teamName?: string;
+  teamColour?: string;
+  championships: number;
+  wins: number;
+  podiums: number;
+  poles: number;
+  fastestLaps: number;
+  points: number;
+  dnfs: number;
+  entries: number;
+  starts: number;
+  currentTeamId?: string;
+  careerStats: {
+    championships: number;
+    wins: number;
+    podiums: number;
+    poles: number;
+    points: number;
+    fastestLaps: number;
+    dnfs: number;
+    totalRaces: number;
+  };
+  seasonStats: {
+    position: number;
+    points: number;
+    wins: number;
+    podiums: number;
+    poles: number;
+    fastestLaps: number;
+    dnfs: number;
+    races: number;
+  } | null;
+  headToHead: Record<string, unknown>;
+}
+
+interface DriverSeasonStats {
+  driverId: string;
+  season: number;
+  teamId: string;
+  teamName: string;
+  teamColour: string;
+  position: number;
+  points: number;
+  wins: number;
+  podiums: number;
+  poles: number;
+  fastestLaps: number;
+  dnfs: number;
+  races: number;
 }
 
 function getTeamColour(teamName?: string): string {

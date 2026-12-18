@@ -88,6 +88,8 @@ const CURATED_DRIVERS: Record<string, Omit<Driver, "id" | "number" | "code" | "c
     points: 2955.5,
     entries: 198,
     starts: 198,
+    teamName: "Red Bull Racing",
+    teamId: "red-bull",
   },
   "lewis-hamilton": {
     firstName: "Lewis",
@@ -106,6 +108,8 @@ const CURATED_DRIVERS: Record<string, Omit<Driver, "id" | "number" | "code" | "c
     points: 4862.5,
     entries: 356,
     starts: 356,
+    teamName: "Mercedes",
+    teamId: "mercedes",
   },
   "charles-leclerc": {
     firstName: "Charles",
@@ -124,6 +128,8 @@ const CURATED_DRIVERS: Record<string, Omit<Driver, "id" | "number" | "code" | "c
     points: 1128,
     entries: 135,
     starts: 135,
+    teamName: "Ferrari",
+    teamId: "ferrari",
   },
   "lando-norris": {
     firstName: "Lando",
@@ -142,6 +148,8 @@ const CURATED_DRIVERS: Record<string, Omit<Driver, "id" | "number" | "code" | "c
     points: 947,
     entries: 115,
     starts: 115,
+    teamName: "McLaren",
+    teamId: "mclaren",
   },
   "carlos-sainz": {
     firstName: "Carlos",
@@ -160,6 +168,8 @@ const CURATED_DRIVERS: Record<string, Omit<Driver, "id" | "number" | "code" | "c
     points: 1272.5,
     entries: 198,
     starts: 198,
+    teamName: "Ferrari",
+    teamId: "ferrari",
   },
   "george-russell": {
     firstName: "George",
@@ -178,6 +188,8 @@ const CURATED_DRIVERS: Record<string, Omit<Driver, "id" | "number" | "code" | "c
     points: 729,
     entries: 115,
     starts: 115,
+    teamName: "Mercedes",
+    teamId: "mercedes",
   },
   "fernando-alonso": {
     firstName: "Fernando",
@@ -196,6 +208,8 @@ const CURATED_DRIVERS: Record<string, Omit<Driver, "id" | "number" | "code" | "c
     points: 2323,
     entries: 395,
     starts: 393,
+    teamName: "Aston Martin",
+    teamId: "aston-martin",
   },
   "oscar-piastri": {
     firstName: "Oscar",
@@ -214,6 +228,8 @@ const CURATED_DRIVERS: Record<string, Omit<Driver, "id" | "number" | "code" | "c
     points: 276,
     entries: 44,
     starts: 44,
+    teamName: "McLaren",
+    teamId: "mclaren",
   },
   "sergio-perez": {
     firstName: "Sergio",
@@ -232,6 +248,8 @@ const CURATED_DRIVERS: Record<string, Omit<Driver, "id" | "number" | "code" | "c
     points: 1638,
     entries: 277,
     starts: 277,
+    teamName: "Red Bull Racing",
+    teamId: "red-bull",
   },
   "esteban-ocon": {
     firstName: "Esteban",
@@ -250,6 +268,8 @@ const CURATED_DRIVERS: Record<string, Omit<Driver, "id" | "number" | "code" | "c
     points: 431,
     entries: 158,
     starts: 158,
+    teamName: "Alpine",
+    teamId: "alpine",
   },
   "pierre-gasly": {
     firstName: "Pierre",
@@ -268,6 +288,8 @@ const CURATED_DRIVERS: Record<string, Omit<Driver, "id" | "number" | "code" | "c
     points: 428,
     entries: 145,
     starts: 145,
+    teamName: "Alpine",
+    teamId: "alpine",
   },
   "alex-albon": {
     firstName: "Alexander",
@@ -286,6 +308,8 @@ const CURATED_DRIVERS: Record<string, Omit<Driver, "id" | "number" | "code" | "c
     points: 188,
     entries: 104,
     starts: 104,
+    teamName: "Williams",
+    teamId: "williams",
   },
   "yuki-tsunoda": {
     firstName: "Yuki",
@@ -304,6 +328,8 @@ const CURATED_DRIVERS: Record<string, Omit<Driver, "id" | "number" | "code" | "c
     points: 91,
     entries: 87,
     starts: 87,
+    teamName: "RB",
+    teamId: "rb",
   },
   "lance-stroll": {
     firstName: "Lance",
@@ -322,6 +348,8 @@ const CURATED_DRIVERS: Record<string, Omit<Driver, "id" | "number" | "code" | "c
     points: 290,
     entries: 149,
     starts: 149,
+    teamName: "Aston Martin",
+    teamId: "aston-martin",
   },
   "nico-hulkenberg": {
     firstName: "Nico",
@@ -340,6 +368,8 @@ const CURATED_DRIVERS: Record<string, Omit<Driver, "id" | "number" | "code" | "c
     points: 547,
     entries: 225,
     starts: 224,
+    teamName: "Haas",
+    teamId: "haas",
   },
   "kevin-magnussen": {
     firstName: "Kevin",
@@ -358,6 +388,8 @@ const CURATED_DRIVERS: Record<string, Omit<Driver, "id" | "number" | "code" | "c
     points: 187,
     entries: 173,
     starts: 172,
+    teamName: "Haas",
+    teamId: "haas",
   },
   "daniel-ricciardo": {
     firstName: "Daniel",
@@ -376,6 +408,8 @@ const CURATED_DRIVERS: Record<string, Omit<Driver, "id" | "number" | "code" | "c
     points: 1329,
     entries: 257,
     starts: 257,
+    teamName: "RB",
+    teamId: "rb",
   },
   "valtteri-bottas": {
     firstName: "Valtteri",
@@ -394,6 +428,8 @@ const CURATED_DRIVERS: Record<string, Omit<Driver, "id" | "number" | "code" | "c
     points: 1797,
     entries: 224,
     starts: 224,
+    teamName: "Sauber",
+    teamId: "sauber",
   },
   "zhou-guanyu": {
     firstName: "Guanyu",
@@ -412,6 +448,8 @@ const CURATED_DRIVERS: Record<string, Omit<Driver, "id" | "number" | "code" | "c
     points: 12,
     entries: 68,
     starts: 68,
+    teamName: "Sauber",
+    teamId: "sauber",
   },
   "logan-sargeant": {
     firstName: "Logan",
@@ -430,6 +468,8 @@ const CURATED_DRIVERS: Record<string, Omit<Driver, "id" | "number" | "code" | "c
     points: 1,
     entries: 44,
     starts: 44,
+    teamName: "Williams",
+    teamId: "williams",
   },
   // Historical legends
   "michael-schumacher": {
@@ -541,7 +581,7 @@ export async function getAllDrivers(season?: number): Promise<Driver[]> {
     if (available) {
       try {
         // Use OpenF1 data for current/recent seasons
-        const championshipDrivers = await fetchChampionshipDrivers();
+        // First get meetings to find the latest one, then fetch championship drivers for that meeting
         const meetings = await fetchMeetings(season);
         if (!meetings || meetings.length === 0) {
           throw new Error("No meetings found");
@@ -549,6 +589,12 @@ export async function getAllDrivers(season?: number): Promise<Driver[]> {
         const latestMeeting = meetings.reduce((latest, m) =>
           new Date(m.date_start) > new Date(latest.date_start) ? m : latest
         );
+
+        const championshipDrivers = await fetchChampionshipDrivers(latestMeeting.meeting_key);
+        // If OpenF1 returns empty array (no error but no data), trigger fallback
+        if (!championshipDrivers || championshipDrivers.length === 0) {
+          throw new Error("No championship drivers found from OpenF1 API");
+        }
 
         const sessionDrivers = await fetchDriversBySession(latestMeeting.meeting_key);
 

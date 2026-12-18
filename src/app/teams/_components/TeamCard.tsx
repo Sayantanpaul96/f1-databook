@@ -11,7 +11,29 @@ if (typeof window !== "undefined") {
 import { Flag } from "@/components/ui/Flag";
 import type { FlagProps } from "@/components/ui/Flag";
 import { Card } from "@/components/ui/Card";
-import type { Team } from "@/server/services/teams";
+
+interface Team {
+  id: string;
+  name: string;
+  fullName: string;
+  colour: string;
+  secondaryColour?: string;
+  base: string;
+  country: string;
+  teamPrincipal?: string;
+  championships: number;
+  wins: number;
+  podiums: number;
+  poles: number;
+  fastestLaps: number;
+  currentDriverNumbers: number[];
+  firstEntry: number;
+  logoUrl?: string;
+  chassis?: string;
+  powerUnit?: string;
+  technicalDirector?: string;
+  website?: string;
+}
 
 interface TeamCardProps {
   team: Team;
@@ -142,7 +164,7 @@ export function TeamCard({ team }: TeamCardProps) {
           <div className="flex items-center gap-2 mb-4">
             <span className="text-xs text-muted-foreground">Current Drivers:</span>
             <div className="flex flex-wrap gap-1">
-              {team.currentDriverNumbers.slice(0, 2).map((num) => (
+              {team.currentDriverNumbers.slice(0, 2).map((num: number) => (
                 <span
                   key={num}
                   className="px-2 py-0.5 text-xs font-semibold rounded"

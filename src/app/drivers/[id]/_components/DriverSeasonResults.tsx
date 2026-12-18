@@ -6,10 +6,83 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Card } from "@/components/ui/Card";
 import { Flag } from "@/components/ui/Flag";
 import { Container } from "@/components/ui/Container";
-import type { Driver, DriverSeasonStats } from "@/server/services/drivers";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
+}
+
+interface Driver {
+  id: string;
+  number: number;
+  code: string;
+  firstName: string;
+  lastName: string;
+  name: string;
+  fullName: string;
+  broadcastName: string;
+  nationality: string;
+  dateOfBirth: string;
+  placeOfBirth: string;
+  debutYear: number;
+  teamId?: string;
+  teamName?: string;
+  teamColour?: string;
+  championships: number;
+  wins: number;
+  podiums: number;
+  poles: number;
+  fastestLaps: number;
+  points: number;
+  dnfs: number;
+  entries: number;
+  starts: number;
+  currentTeamId?: string;
+  careerStats: {
+    championships: number;
+    wins: number;
+    podiums: number;
+    poles: number;
+    points: number;
+    fastestLaps: number;
+    dnfs: number;
+    totalRaces: number;
+  };
+  seasonStats: {
+    position: number;
+    points: number;
+    wins: number;
+    podiums: number;
+    poles: number;
+    fastestLaps: number;
+    dnfs: number;
+    races: number;
+  } | null;
+  headToHead: Record<string, unknown>;
+}
+
+interface DriverSeasonStats {
+  driverId: string;
+  season: number;
+  teamId: string;
+  teamName: string;
+  teamColour: string;
+  position: number;
+  points: number;
+  wins: number;
+  podiums: number;
+  poles: number;
+  fastestLaps: number;
+  dnfs: number;
+  races: number;
+  results?: Array<{
+    round: number;
+    circuit: string;
+    grid: number | null;
+    position: number | null;
+    points: number;
+    status: string;
+    fastestLap: boolean;
+  }>;
 }
 
 function getTeamColour(teamName?: string): string {
@@ -202,7 +275,7 @@ function ResultsTable({
   results: DriverSeasonStats["results"];
   teamColour: string;
 }) {
-  if (results.length === 0) {
+  if (!results || results.length === 0) {
     return (
       <Card className="py-16 text-center">
         <p className="text-muted-foreground">No race results available for this season</p>
@@ -286,7 +359,7 @@ function ResultsCards({
   results: DriverSeasonStats["results"];
   teamColour: string;
 }) {
-  if (results.length === 0) {
+  if (!results || results.length === 0) {
     return (
       <Card className="py-16 text-center">
         <p className="text-muted-foreground">No race results available for this season</p>

@@ -1,125 +1,184 @@
-import { Metadata } from "next";
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import { notFound } from "next/navigation";
-import { getRaceCalendar } from "@/server/services/races";
+import Link from "next/link";
 import { CalendarCard } from "../_components/CalendarCard";
 import { Container, Section } from "@/components/ui/Container";
-import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 
-export const revalidate = 3600;
-
-interface CalendarSeasonPageProps {
-  params: Promise<{ year: string }>;
+interface CalendarEvent {
+  round: number;
+  meetingKey: number;
+  sessionKey: number;
+  name: string;
+  officialName: string;
+  circuit: string;
+  country: string;
+  countryCode: string;
+  location: string;
+  date: string;
+  year: number;
+  sessionType: string;
+  isSprint: boolean;
+  hasOccurred: boolean;
 }
 
-export async function generateStaticParams() {
-  return [
-    { year: "2024" },
-    { year: "2023" },
-    { year: "2022" },
-    { year: "2021" },
-    { year: "2020" },
-    { year: "2019" },
-    { year: "2018" },
-    { year: "2017" },
-    { year: "2016" },
-    { year: "2015" },
-    { year: "2014" },
-    { year: "2013" },
-    { year: "2012" },
-    { year: "2011" },
-    { year: "2010" },
-  ];
+const ALL_SEASONS = [2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010];
+
+function CalendarSkeleton() {
+  return (
+    <div className="bg-surface rounded-2xl border border-border/50 p-6 animate-pulse">
+      <div className="flex items-center gap-4 mb-4">
+        <div className="w-12 h-12 rounded-xl bg-border/50" />
+        <div className="flex-1">
+          <div className="h-4 w-3/4 bg-border/50 rounded mb-2" />
+          <div className="h-3 w-1/2 bg-border/50 rounded" />
+        </div>
+      </div>
+      <div className="space-y-3">
+        <div className="h-4 w-full bg-border/50 rounded" />
+        <div className="h-4 w-2/3 bg-border/50 rounded" />
+        <div className="h-4 w-1/2 bg-border/50 rounded" />
+      </div>
+    </div>
+  );
 }
 
-async function getCalendarData(year: number) {
-  const calendar = await getRaceCalendar(year);
-  return { calendar };
-}
+export default function CalendarSeasonPage() {
+  const params = useParams();
+  const yearParam = params.year as string;
+  const year = parseInt(yearParam, 10);
 
-export async function generateMetadata({ params }: CalendarSeasonPageProps): Promise<Metadata> {
-  const resolvedParams = await params;
-  const year = parseInt(resolvedParams.year, 10);
+  const [calendar, setCalendar] = useState<CalendarEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  if (isNaN(year)) {
-    return { title: "Calendar Not Found - Formula 1" };
+  useEffect(() => {
+    async function fetchCalendar() {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await fetch(`/api/races?action=calendar&year=${year}`);
+        if (!res.ok) throw new Error("Failed to fetch calendar");
+        const data = await res.json();
+        setCalendar(data);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Unknown error");
+      } finally {
+        setLoading(false);
+      }
+    }
+    if (!isNaN(year)) {
+      fetchCalendar();
+    }
+  }, [year]);
+
+  const pastSeasons = ALL_SEASONS.filter((y) => y !== year);
+
+  if (loading || isNaN(year)) {
+    return (
+      <div className="min-h-screen bg-background">
+        <main className="flex-1 pt-16">
+          <Container size="2xl">
+            <Section paddingY="xl" background="gradient">
+              <Container size="xl">
+                <div className="text-center max-w-3xl mx-auto">
+                  <div className="h-12 w-3/4 bg-border/50 rounded mx-auto mb-6 animate-pulse" />
+                  <div className="h-6 w-1/2 bg-border/50 rounded mx-auto animate-pulse" />
+                </div>
+              </Container>
+            </Section>
+            <Section paddingY="xl" background="default">
+              <Container size="2xl">
+                <div className="space-y-4">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <CalendarSkeleton key={i} />
+                  ))}
+                </div>
+              </Container>
+            </Section>
+          </Container>
+        </main>
+        <Footer />
+      </div>
+    );
   }
 
-  return {
-    title: `${year} Formula 1 Calendar | Formula 1`,
-    description: `Complete ${year} Formula 1 World Championship calendar. View all Grand Prix dates, circuits, and results.`,
-  };
-}
-
-export default async function CalendarSeasonPage({ params }: CalendarSeasonPageProps) {
-  const resolvedParams = await params;
-  const year = parseInt(resolvedParams.year, 10);
-
-  if (isNaN(year)) {
-    notFound();
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background">
+        <main className="flex-1 pt-16">
+          <Container size="2xl">
+            <Section paddingY="xl" background="default">
+              <Container size="2xl">
+                <div className="text-center py-20 text-muted-foreground">
+                  <p>Error loading calendar: {error}</p>
+                </div>
+              </Container>
+            </Section>
+          </Container>
+        </main>
+        <Footer />
+      </div>
+    );
   }
-
-  const { calendar } = await getCalendarData(year);
-
-  const pastSeasons = [2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010]
-    .filter(y => y !== year);
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
-
       <main className="flex-1 pt-16">
         <Container size="2xl">
           {/* Calendar Hero */}
           <Section paddingY="xl" background="gradient">
             <Container size="xl">
-            <div className="text-center max-w-3xl mx-auto">
-              <h1 className="text-display-md font-heading font-black tracking-tight text-foreground mb-6">
-                {year} Formula 1 Calendar
-              </h1>
-              <p className="text-lg text-muted-foreground leading-relaxed">
-                The complete {year} Formula 1 World Championship calendar.
-                Track every Grand Prix from lights out to chequered flag.
-              </p>
-            </div>
-          </Container>
-        </Section>
+              <div className="text-center max-w-3xl mx-auto">
+                <h1 className="text-display-md font-heading font-black tracking-tight text-foreground mb-6">
+                  {year} Formula 1 Calendar
+                </h1>
+                <p className="text-lg text-muted-foreground leading-relaxed">
+                  The complete {year} Formula 1 World Championship calendar.
+                  Track every Grand Prix from lights out to chequered flag.
+                </p>
+              </div>
+            </Container>
+          </Section>
 
-        {/* Calendar List */}
-        <Section paddingY="xl" background="default">
-          <Container size="2xl">
-            <div className="space-y-4">
-              {calendar.map((event, index) => (
-                <CalendarCard key={`${event.meetingKey}-${event.sessionKey}`} event={event} index={index} />
-              ))}
-            </div>
-          </Container>
-        </Section>
-
-        {/* Other Seasons */}
-        <Section paddingY="xl" background="surface">
-          <Container size="xl">
-            <div className="text-center">
-              <h2 className="text-display-sm font-heading font-bold text-foreground mb-4">
-                Other Seasons
-              </h2>
-              <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
-                Explore Formula 1 calendars from other seasons.
-              </p>
-              <div className="flex flex-wrap justify-center gap-2">
-                {pastSeasons.map((y) => (
-                  <a
-                    key={y}
-                    href={`/calendar/${y}`}
-                    className="px-4 py-2 bg-background border border-border/50 rounded-xl text-sm font-medium text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all"
-                  >
-                    {y}
-                  </a>
+          {/* Calendar List */}
+          <Section paddingY="xl" background="default">
+            <Container size="2xl">
+              <div className="space-y-4">
+                {calendar.map((event, index) => (
+                  <CalendarCard key={`${event.meetingKey}-${event.sessionKey}`} event={event} index={index} />
                 ))}
               </div>
-            </div>
-          </Container>
-        </Section>
+            </Container>
+          </Section>
+
+          {/* Other Seasons */}
+          <Section paddingY="xl" background="surface">
+            <Container size="xl">
+              <div className="text-center">
+                <h2 className="text-display-sm font-heading font-bold text-foreground mb-4">
+                  Other Seasons
+                </h2>
+                <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
+                  Explore Formula 1 calendars from other seasons.
+                </p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {pastSeasons.map((y) => (
+                    <Link
+                      key={y}
+                      href={`/calendar/${y}`}
+                      className="px-4 py-2 bg-background border border-border/50 rounded-xl text-sm font-medium text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all"
+                    >
+                      {y}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </Container>
+          </Section>
         </Container>
       </main>
 

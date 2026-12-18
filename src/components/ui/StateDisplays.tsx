@@ -99,11 +99,15 @@ export const ErrorState = forwardRef<HTMLDivElement, ErrorStateProps>(
       <div
         ref={ref}
         className={cn(
-          "flex flex-col items-center text-center gap-4",
+          "flex flex-col items-center text-center gap-4 state-display",
           sizeStyles[size],
           className
         )}
         role="alert"
+        style={{
+          opacity: 1,
+          transform: "translateY(0)",
+        } as React.CSSProperties}
         {...props}
       >
         {icon || (
@@ -181,10 +185,14 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
       <div
         ref={ref}
         className={cn(
-          "flex flex-col items-center text-center gap-4",
+          "flex flex-col items-center text-center gap-4 state-display",
           sizeStyles[size],
           className
         )}
+        style={{
+          opacity: 1,
+          transform: "translateY(0)",
+        } as React.CSSProperties}
         {...props}
       >
         {illustration || (
@@ -254,7 +262,15 @@ export const LoadingState = forwardRef<HTMLDivElement, LoadingStateProps>(
     }
 
     return (
-      <div ref={ref} className={baseClass} {...props}>
+      <div
+        ref={ref}
+        className={cn(baseClass, "state-display")}
+        style={{
+          opacity: 1,
+          transform: "translateY(0)",
+        } as React.CSSProperties}
+        {...props}
+      >
         <Loader variant={variant} size={size === "full" ? "lg" : size} label={label} />
         {children}
       </div>

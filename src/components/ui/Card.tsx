@@ -13,7 +13,7 @@ const variantStyles = {
   default: "bg-surface",
   elevated: "bg-surface-elevated shadow-lg",
   outlined: "bg-surface border border-default",
-  interactive: "bg-surface border border-default transition-all duration-base hover:border-accent/50 hover:shadow-lg hover:shadow-glow",
+  interactive: "bg-surface border border-default transition-all duration-base hover:border-accent/50 hover:shadow-lg hover:shadow-glow active:scale-[0.98] active:shadow-none transition-transform duration-fast ease-out",
 };
 
 const paddingStyles = {

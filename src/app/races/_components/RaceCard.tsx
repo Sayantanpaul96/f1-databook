@@ -6,14 +6,33 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
 import { Flag } from "@/components/ui/Flag";
 import { Card } from "@/components/ui/Card";
-import type { RaceCalendarEvent } from "@/server/services/races";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+interface RaceEvent {
+  meetingKey: number;
+  sessionKey: number;
+  name: string;
+  circuit: string;
+  country: string;
+  countryCode: string;
+  city: string;
+  date: string;
+  dateEnd: string;
+  sessionType: string;
+  hasOccurred: boolean;
+  gmtOffset: string;
+  year: number;
+  round: number;
+  officialName: string;
+  location: string;
+  isSprint: boolean;
+}
+
 interface RaceCardProps {
-  event: RaceCalendarEvent;
+  event: RaceEvent;
   index: number;
 }
 

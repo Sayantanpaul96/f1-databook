@@ -2,7 +2,7 @@
 
 import { forwardRef, useState, useEffect, type HTMLAttributes } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -29,7 +29,9 @@ export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSeasonOpen, setIsSeasonOpen] = useState(false);
   const pathname = usePathname();
-  const [currentSeason, setCurrentSeason] = useState("2024");
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const currentSeason = searchParams.get("season") || "2024";
 
   useEffect(() => {
     const handleScroll = () => {
@@ -42,6 +44,13 @@ export function Header() {
   useEffect(() => {
     setIsMobileMenuOpen(false);
   }, [pathname]);
+
+  const handleSeasonChange = (season: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("season", season);
+    router.push(`${pathname}?${params.toString()}`);
+    setIsSeasonOpen(false);
+  };
 
   return (
     <header
@@ -107,7 +116,7 @@ export function Header() {
 
               {isSeasonOpen && (
                 <ul
-                  className="absolute right-0 mt-2 w-48 rounded-md bg-surface-elevated border border-default shadow-xl overflow-hidden"
+                  className="season-dropdown absolute right-0 mt-2 w-48 rounded-md bg-surface-elevated border border-default shadow-xl overflow-hidden"
                   role="listbox"
                   aria-label="Available seasons"
                 >
@@ -121,10 +130,7 @@ export function Header() {
                             ? "text-accent bg-accent-subtle"
                             : "text-secondary hover:text-primary hover:bg-surface"
                         )}
-                        onClick={() => {
-                          setCurrentSeason(season.value);
-                          setIsSeasonOpen(false);
-                        }}
+                        onClick={() => handleSeasonChange(season.value)}
                       >
                         {season.label}
                       </button>
@@ -157,7 +163,7 @@ export function Header() {
         </div>
 
         {isMobileMenuOpen && (
-          <div id="mobile-menu" className="md:hidden py-4 border-t border-default animate-slide-down" role="navigation" aria-label="Mobile navigation">
+          <div id="mobile-menu" className="mobile-menu md:hidden py-4 border-t border-default" role="navigation" aria-label="Mobile navigation">
             <div className="flex flex-col gap-1">
               {navigation.map((item) => {
                 const Icon = item.icon;
@@ -185,6 +191,22 @@ export function Header() {
                 <Calendar className="h-5 w-5" aria-hidden="true" />
                 <span>Season: {currentSeason}</span>
                 <ChevronDown className="ml-auto h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="flex flex-wrap gap-2 px-4">
+                {seasonOptions.map((season) => (
+                  <button
+                    key={season.value}
+                    onClick={() => handleSeasonChange(season.value)}
+                    className={cn(
+                      "px-3 py-2 text-sm font-medium rounded-xl transition-all",
+                      season.value === currentSeason
+                        ? "text-accent bg-accent-subtle border border-accent/50"
+                        : "text-secondary bg-background border border-border/50 hover:text-foreground hover:border-accent/50"
+                    )}
+                  >
+                    {season.label}
+                  </button>
+                ))}
               </div>
               <Button variant="outline" size="sm" className="w-full" asChild>
                 <Link href="/search" className="flex items-center justify-center gap-2">

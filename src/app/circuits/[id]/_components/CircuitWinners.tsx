@@ -6,10 +6,56 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Flag } from "@/components/ui/Flag";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
-import type { Circuit, CircuitWinner } from "@/server/services/circuits";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
+}
+
+interface Circuit {
+  id: string;
+  name: string;
+  fullName: string;
+  country: string;
+  countryCode: string;
+  city: string;
+  length: number;
+  corners: number;
+  laps: number;
+  type: "street" | "road" | "permanent";
+  imageUrl?: string;
+  firstGP: number;
+  lastGP: number;
+  totalRaces: number;
+  altitude: number;
+  drsZones: number;
+  fastestLap?: {
+    time: string;
+    driver: string;
+    year: number;
+    team: string;
+  } | null;
+  mapUrl?: string;
+  layoutDescription?: string;
+  lapRecord?: {
+    time: string;
+    driver: string;
+    year: number;
+    team: string;
+  } | null;
+  coordinates: {
+    lat: number;
+    lng: number;
+  };
+  description?: string;
+}
+
+interface CircuitWinner {
+  season: number;
+  driver: string;
+  team: string;
+  grid: number;
+  time: string;
+  laps: number;
 }
 
 interface CircuitWinnersProps {

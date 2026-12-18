@@ -4,10 +4,55 @@ import { useRef, useEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Counter } from "@/components/animations/Counter";
-import type { Team, TeamSeasonStats } from "@/server/services/teams";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
+}
+
+interface Team {
+  id: string;
+  name: string;
+  fullName: string;
+  base: string;
+  country: string;
+  colour: string;
+  secondaryColour?: string;
+  logoUrl?: string;
+  firstEntry: number;
+  championships: number;
+  wins: number;
+  podiums: number;
+  poles: number;
+  fastestLaps: number;
+  currentDriverNumbers: number[];
+  chassis: string;
+  powerUnit: string;
+  technicalDirector?: string;
+  teamPrincipal?: string;
+  website?: string;
+  socialMedia?: {
+    twitter?: string;
+    instagram?: string;
+    youtube?: string;
+  };
+}
+
+interface TeamSeasonStats {
+  teamId: string;
+  season: number;
+  position: number;
+  points: number;
+  wins: number;
+  podiums: number;
+  poles: number;
+  fastestLaps: number;
+  dnfs: number;
+  drivers: Array<{
+    number: number;
+    name: string;
+    points: number;
+    position: number;
+  }>;
 }
 
 interface TeamStatsProps {

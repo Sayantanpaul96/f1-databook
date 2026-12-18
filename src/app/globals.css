@@ -361,3 +361,46 @@ body {
 .animate-slide-down {
   animation: slide-down 0.3s ease-out forwards;
 }
+
+/* Season dropdown enter/exit transitions */
+@media (prefers-reduced-motion: no-preference) {
+  .season-dropdown {
+    transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  }
+
+  .season-dropdown:not(:defined),
+  .season-dropdown:popover-open {
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+}
+
+/* Mobile menu symmetric enter/exit transitions */
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-menu {
+    transition: opacity var(--duration-base) var(--ease-in-out), transform var(--duration-base) var(--ease-in-out);
+  }
+
+  .mobile-menu:not(:defined) {
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+}
+
+/* State display (ErrorState, EmptyState, LoadingState) enter/exit transitions */
+@media (prefers-reduced-motion: no-preference) {
+  .state-display {
+    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+  }
+
+  .state-display:not(:defined) {
+    @starting-style {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}

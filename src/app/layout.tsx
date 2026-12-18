@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Anton, Inter, IBM_Plex_Mono } from "next/font/google";
+import { PageTransition } from "@/components/animations/PageTransition";
+import { Header } from "@/components/layout/Header";
 import "./globals.css";
 
 const anton = Anton({
@@ -87,7 +90,12 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
       <body className="min-h-full flex flex-col bg-background text-primary">
-        {children}
+        <PageTransition variant="fade">
+          <Suspense fallback={<header className="h-16 bg-background/95 backdrop-blur-md border-b border-default" aria-busy="true" />}>
+            <Header />
+          </Suspense>
+          {children}
+        </PageTransition>
       </body>
     </html>
   );

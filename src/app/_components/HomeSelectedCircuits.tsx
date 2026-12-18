@@ -15,9 +15,9 @@ gsap.registerPlugin(ScrollTrigger);
 interface Circuit {
   id: string;
   name: string;
-  circuit_short_name: string;
-  country_name: string;
-  country_code: string;
+  circuitShortName: string;
+  country: string;
+  countryCode: string;
   location: string;
   characteristics: {
     length: number;
@@ -70,17 +70,17 @@ export function HomeSelectedCircuits({ circuits }: HomeSelectedCircuitsProps) {
             <div className="relative aspect-video overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
               <div className="absolute inset-0 flex items-end p-6">
-                <Flag code={circuit.country_code} size="md" variant="rectangle" showLabel />
+                <Flag code={circuit.countryCode} size="md" variant="rectangle" showLabel />
               </div>
               <div className="absolute inset-0 bg-gradient-to-br from-graphite to-charcoal flex items-center justify-center">
                 <div className="text-center p-4">
-                  <p className="font-display text-4xl font-light text-primary/20">{circuit.circuit_short_name.toUpperCase()}</p>
-                  <p className="text-micro text-secondary mt-1">{circuit.country_name}</p>
+                  <p className="font-display text-4xl font-light text-primary/20">{circuit.circuitShortName.toUpperCase()}</p>
+                  <p className="text-micro text-secondary mt-1">{circuit.country}</p>
                 </div>
               </div>
             </div>
             <div className="p-6">
-              <p className="text-label text-accent mb-1">{circuit.circuit_short_name} Grand Prix</p>
+              <p className="text-label text-accent mb-1">{circuit.circuitShortName} Grand Prix</p>
               <h3 className="font-display text-heading-md text-primary mb-2">{circuit.name}</h3>
               <div className="flex flex-wrap gap-4 text-body-sm text-secondary font-mono">
                 <span className="flex items-center gap-1">

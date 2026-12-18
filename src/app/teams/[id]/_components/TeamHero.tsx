@@ -4,10 +4,37 @@ import { useRef, useEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ImageReveal } from "@/components/animations/ImageReveal";
-import type { Team } from "@/server/services/teams";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
+}
+
+interface Team {
+  id: string;
+  name: string;
+  fullName: string;
+  base: string;
+  country: string;
+  colour: string;
+  secondaryColour?: string;
+  logoUrl?: string;
+  firstEntry: number;
+  championships: number;
+  wins: number;
+  podiums: number;
+  poles: number;
+  fastestLaps: number;
+  currentDriverNumbers: number[];
+  chassis: string;
+  powerUnit: string;
+  technicalDirector?: string;
+  teamPrincipal?: string;
+  website?: string;
+  socialMedia?: {
+    twitter?: string;
+    instagram?: string;
+    youtube?: string;
+  };
 }
 
 interface TeamHeroProps {

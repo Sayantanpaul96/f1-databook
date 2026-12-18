@@ -1,132 +1,195 @@
-import { Metadata } from "next";
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import { notFound } from "next/navigation";
-import { getRaceCalendar } from "@/server/services/races";
+import Link from "next/link";
 import { RaceCard } from "../../_components/RaceCard";
 import { Container, Section } from "@/components/ui/Container";
-import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 
-export const revalidate = 3600;
-
-interface RaceSeasonPageProps {
-  params: Promise<{ year: string }>;
+interface RaceEvent {
+  round: number;
+  meetingKey: number;
+  sessionKey: number;
+  name: string;
+  officialName: string;
+  circuit: string;
+  country: string;
+  countryCode: string;
+  city: string;
+  location: string;
+  date: string;
+  dateStart: string;
+  dateEnd: string;
+  gmtOffset: string;
+  year: number;
+  sessionType: string;
+  isSprint: boolean;
+  hasOccurred: boolean;
 }
 
-export async function generateStaticParams() {
-  return [
-    { year: "2024" },
-    { year: "2023" },
-    { year: "2022" },
-    { year: "2021" },
-    { year: "2020" },
-    { year: "2019" },
-    { year: "2018" },
-    { year: "2017" },
-    { year: "2016" },
-    { year: "2015" },
-    { year: "2014" },
-    { year: "2013" },
-    { year: "2012" },
-    { year: "2011" },
-    { year: "2010" },
-  ];
+const ALL_SEASONS = [2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010];
+
+function RaceSkeleton() {
+  return (
+    <div className="bg-surface rounded-2xl border border-border/50 p-6 animate-pulse">
+      <div className="flex items-center gap-4 mb-4">
+        <div className="w-12 h-12 rounded-xl bg-border/50" />
+        <div className="flex-1">
+          <div className="h-4 w-3/4 bg-border/50 rounded mb-2" />
+          <div className="h-3 w-1/2 bg-border/50 rounded" />
+        </div>
+      </div>
+      <div className="space-y-3">
+        <div className="h-4 w-full bg-border/50 rounded" />
+        <div className="h-4 w-2/3 bg-border/50 rounded" />
+        <div className="h-4 w-1/2 bg-border/50 rounded" />
+      </div>
+    </div>
+  );
 }
 
-async function getRacesData(year: number) {
-  const calendar = await getRaceCalendar(year);
-  const completedRaces = calendar.filter(e => e.hasOccurred && e.sessionType === "Race");
-  return { completedRaces };
-}
+export default function RaceSeasonPage() {
+  const params = useParams();
+  const yearParam = params.year as string;
+  const year = parseInt(yearParam, 10);
 
-export async function generateMetadata({ params }: RaceSeasonPageProps): Promise<Metadata> {
-  const resolvedParams = await params;
-  const year = parseInt(resolvedParams.year, 10);
+  const [completedRaces, setCompletedRaces] = useState<RaceEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  if (isNaN(year)) {
-    return { title: "Race Results Not Found - Formula 1" };
+  useEffect(() => {
+    async function fetchRaces() {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await fetch(`/api/races?action=calendar&year=${year}`);
+        if (!res.ok) throw new Error("Failed to fetch races");
+        const calendar = await res.json();
+        const completed = calendar.filter((e: RaceEvent) => e.hasOccurred && e.sessionType === "Race");
+        setCompletedRaces(completed);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Unknown error");
+      } finally {
+        setLoading(false);
+      }
+    }
+    if (!isNaN(year)) {
+      fetchRaces();
+    }
+  }, [year]);
+
+  const pastSeasons = ALL_SEASONS.filter((y) => y !== year);
+
+  if (loading || isNaN(year)) {
+    return (
+      <div className="min-h-screen bg-background">
+        <main className="flex-1 pt-16">
+          <Container size="2xl">
+            <Section paddingY="xl" background="gradient">
+              <Container size="xl">
+                <div className="text-center max-w-3xl mx-auto">
+                  <div className="h-12 w-3/4 bg-border/50 rounded mx-auto mb-6 animate-pulse" />
+                  <div className="h-6 w-1/2 bg-border/50 rounded mx-auto animate-pulse" />
+                </div>
+              </Container>
+            </Section>
+            <Section paddingY="xl" background="default">
+              <Container size="2xl">
+                <div className="space-y-4">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <RaceSkeleton key={i} />
+                  ))}
+                </div>
+              </Container>
+            </Section>
+          </Container>
+        </main>
+        <Footer />
+      </div>
+    );
   }
 
-  return {
-    title: `${year} Formula 1 Race Results | Formula 1`,
-    description: `Complete race results from the ${year} Formula 1 season. Finishing positions, fastest laps, pit strategies for every Grand Prix.`,
-  };
-}
-
-export default async function RaceSeasonPage({ params }: RaceSeasonPageProps) {
-  const resolvedParams = await params;
-  const year = parseInt(resolvedParams.year, 10);
-
-  if (isNaN(year)) {
-    notFound();
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background">
+        <main className="flex-1 pt-16">
+          <Container size="2xl">
+            <Section paddingY="xl" background="default">
+              <Container size="2xl">
+                <div className="text-center py-20 text-muted-foreground">
+                  <p>Error loading races: {error}</p>
+                </div>
+              </Container>
+            </Section>
+          </Container>
+        </main>
+        <Footer />
+      </div>
+    );
   }
-
-  const { completedRaces } = await getRacesData(year);
-
-  const pastSeasons = [2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010]
-    .filter(y => y !== year);
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
-
       <main className="flex-1 pt-16">
         <Container size="2xl">
           {/* Races Hero */}
           <Section paddingY="xl" background="gradient">
             <Container size="xl">
-            <div className="text-center max-w-3xl mx-auto">
-              <h1 className="text-display-md font-heading font-black tracking-tight text-foreground mb-6">
-                {year} Race Results
-              </h1>
-              <p className="text-lg text-muted-foreground leading-relaxed">
-                Complete results from every {year} Formula 1 Grand Prix.
-                Finishing orders, fastest laps, pit strategies, and more.
-              </p>
-            </div>
-          </Container>
-        </Section>
+              <div className="text-center max-w-3xl mx-auto">
+                <h1 className="text-display-md font-heading font-black tracking-tight text-foreground mb-6">
+                  {year} Race Results
+                </h1>
+                <p className="text-lg text-muted-foreground leading-relaxed">
+                  Complete results from every {year} Formula 1 Grand Prix.
+                  Finishing orders, fastest laps, pit strategies, and more.
+                </p>
+              </div>
+            </Container>
+          </Section>
 
-        {/* Races List */}
-        <Section paddingY="xl" background="default">
-          <Container size="2xl">
-            {completedRaces.length === 0 ? (
-              <div className="text-center py-20 text-muted-foreground">
-                <p>No completed races yet for the {year} season.</p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {completedRaces.map((event, index) => (
-                  <RaceCard key={`${event.meetingKey}-${event.sessionKey}`} event={event} index={index} />
-                ))}
-              </div>
-            )}
-          </Container>
-        </Section>
+          {/* Races List */}
+          <Section paddingY="xl" background="default">
+            <Container size="2xl">
+              {completedRaces.length === 0 ? (
+                <div className="text-center py-20 text-muted-foreground">
+                  <p>No completed races yet for the {year} season.</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {completedRaces.map((event, index) => (
+                    <RaceCard key={`${event.meetingKey}-${event.sessionKey}`} event={event} index={index} />
+                  ))}
+                </div>
+              )}
+            </Container>
+          </Section>
 
-        {/* Other Seasons */}
-        <Section paddingY="xl" background="surface">
-          <Container size="xl">
-            <div className="text-center">
-              <h2 className="text-display-sm font-heading font-bold text-foreground mb-4">
-                Other Seasons
-              </h2>
-              <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
-                Explore Formula 1 race results from other seasons.
-              </p>
-              <div className="flex flex-wrap justify-center gap-2">
-                {pastSeasons.map((y) => (
-                  <a
-                    key={y}
-                    href={`/races/season/${y}`}
-                    className="px-4 py-2 bg-background border border-border/50 rounded-xl text-sm font-medium text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all"
-                  >
-                    {y}
-                  </a>
-                ))}
+          {/* Other Seasons */}
+          <Section paddingY="xl" background="surface">
+            <Container size="xl">
+              <div className="text-center">
+                <h2 className="text-display-sm font-heading font-bold text-foreground mb-4">
+                  Other Seasons
+                </h2>
+                <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
+                  Explore Formula 1 race results from other seasons.
+                </p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {pastSeasons.map((y) => (
+                    <Link
+                      key={y}
+                      href={`/races/season/${y}`}
+                      className="px-4 py-2 bg-background border border-border/50 rounded-xl text-sm font-medium text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all"
+                    >
+                      {y}
+                    </Link>
+                  ))}
+                </div>
               </div>
-            </div>
-          </Container>
-        </Section>
+            </Container>
+          </Section>
         </Container>
       </main>
 
