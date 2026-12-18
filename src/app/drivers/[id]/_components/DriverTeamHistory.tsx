@@ -3,9 +3,11 @@
 import { useRef, useEffect, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { GlassCard, GlassBadge } from "@/components/ui";
 import { Flag } from "@/components/ui/Flag";
-import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
+import { SplitText } from "@/components/animations/SplitText";
+import { ChevronDown } from "lucide-react";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -76,7 +78,8 @@ interface DriverSeasonStats {
   races: number;
 }
 
-function getTeamColour(teamName?: string): string {
+function getTeamColour(teamName?: string, teamColour?: string): string {
+  if (teamColour) return teamColour;
   const teamColours: Record<string, string> = {
     "Mercedes": "#00D2BE",
     "Red Bull Racing": "#1E41FF",
@@ -90,6 +93,12 @@ function getTeamColour(teamName?: string): string {
     "Haas": "#B6B6B6",
   };
   return teamColours[teamName || ""] || "#666666";
+}
+
+function getOrdinal(n: number): string {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }
 
 interface DriverTeamHistoryProps {
@@ -106,17 +115,19 @@ export function DriverTeamHistory({ driver, career }: DriverTeamHistoryProps) {
     if (!section) return;
 
     const ctx = gsap.context(() => {
-      gsap.from(section.querySelectorAll(".team-row"), {
-        opacity: 0,
-        y: 20,
-        duration: 0.6,
-        ease: "power3.out",
-        stagger: 0.05,
-        scrollTrigger: {
-          trigger: section,
-          start: "top 80%",
-          once: true,
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top 80%",
+        onEnter: () => {
+          gsap.from(".team-card", {
+            opacity: 0,
+            y: 20,
+            duration: 0.6,
+            ease: "power3.out",
+            stagger: 0.05,
+          });
         },
+        once: true,
       });
     }, section);
 
@@ -129,7 +140,7 @@ export function DriverTeamHistory({ driver, career }: DriverTeamHistoryProps) {
     if (!acc[teamName]) {
       acc[teamName] = {
         name: teamName,
-        colour: getTeamColour(teamName),
+        colour: getTeamColour(teamName, season.teamColour),
         seasons: [],
         totalWins: 0,
         totalPodiums: 0,
@@ -162,15 +173,11 @@ export function DriverTeamHistory({ driver, career }: DriverTeamHistoryProps) {
   const teams = Object.values(teamHistory).sort((a, b) => b.seasons[0].season - a.seasons[0].season);
 
   return (
-    <section ref={sectionRef} className="py-20 bg-background">
+    <section ref={sectionRef} className="py-20 bg-obsidian-900/50">
       <Container size="2xl">
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <h2 className="text-display-md font-heading font-bold tracking-tight text-foreground mb-4">
-            Team History
-          </h2>
-          <p className="text-lg text-muted-foreground">
-            Every team {driver.firstName} has raced for in Formula 1
-          </p>
+          <SplitText text="TEAM HISTORY" as="h2" className="font-display-bold text-display-md text-primary mb-4" split="words" stagger={0.08} />
+          <p className="text-body-lg text-secondary">Every team {driver.firstName} has raced for in Formula 1</p>
         </div>
 
         <div className="space-y-6">
@@ -210,17 +217,15 @@ function TeamHistoryCard({
   const teamColour = team.colour;
 
   return (
-    <Card
-      className="team-row relative overflow-hidden group"
-      style={{
-        "--team-color": teamColour,
-      } as React.CSSProperties}
+    <GlassCard
+      className="team-card relative overflow-hidden group"
+      hover
+      strong
+      padding="none"
+      style={{ "--team-accent": teamColour, "--team-glow": `${teamColour}40` } as React.CSSProperties}
     >
       {/* Team color accent bar */}
-      <div
-        className="absolute top-0 left-0 right-0 h-1"
-        style={{ background: teamColour } as React.CSSProperties}
-      />
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[var(--team-accent)] to-[var(--team-glow)]" />
 
       <div className="p-6">
         {/* Main row - clickable to expand */}
@@ -230,13 +235,13 @@ function TeamHistoryCard({
               className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
               style={{ background: `${teamColour}20` } as React.CSSProperties}
             >
-              <span className="text-xl font-black" style={{ color: teamColour } as React.CSSProperties}>
+              <span className="text-xl font-bold" style={{ color: teamColour } as React.CSSProperties}>
                 {team.name.split(" ").map(w => w[0]).join("")}
               </span>
             </div>
             <div className="min-w-0">
-              <h3 className="text-lg font-heading font-bold text-foreground truncate">{team.name}</h3>
-              <div className="flex items-center gap-4 mt-1 text-sm text-muted-foreground">
+              <h3 className="font-display-bold text-heading-lg text-primary truncate">{team.name}</h3>
+              <div className="flex items-center gap-4 mt-1 text-body-sm text-secondary">
                 <span>{team.seasons.length} season{team.seasons.length !== 1 ? "s" : ""}</span>
                 <span>{team.seasons[team.seasons.length - 1].season}–{team.seasons[0].season}</span>
               </div>
@@ -246,56 +251,52 @@ function TeamHistoryCard({
           {/* Summary stats */}
           <div className="flex items-center gap-6 text-sm hidden md:flex">
             <div className="text-center">
-              <div className="font-bold text-foreground" style={{ color: teamColour } as React.CSSProperties}>{team.totalWins}</div>
-              <div className="text-xs text-muted-foreground">Wins</div>
+              <div className="font-display-bold text-heading-lg text-primary" style={{ color: teamColour }}>{team.totalWins}</div>
+              <div className="text-micro text-secondary">Wins</div>
             </div>
             <div className="text-center">
-              <div className="font-bold text-foreground" style={{ color: teamColour } as React.CSSProperties}>{team.totalPodiums}</div>
-              <div className="text-xs text-muted-foreground">Podiums</div>
+              <div className="font-display-bold text-heading-lg text-primary" style={{ color: teamColour }}>{team.totalPodiums}</div>
+              <div className="text-micro text-secondary">Podiums</div>
             </div>
             <div className="text-center">
-              <div className="font-bold text-foreground" style={{ color: teamColour } as React.CSSProperties}>{team.totalPoles}</div>
-              <div className="text-xs text-muted-foreground">Poles</div>
+              <div className="font-display-bold text-heading-lg text-primary" style={{ color: teamColour }}>{team.totalPoles}</div>
+              <div className="text-micro text-secondary">Poles</div>
             </div>
             <div className="text-center">
-              <div className="font-bold text-foreground" style={{ color: teamColour } as React.CSSProperties}>{team.championships}</div>
-              <div className="text-xs text-muted-foreground">Titles</div>
+              <div className="font-display-bold text-heading-lg text-primary" style={{ color: teamColour }}>{team.championships}</div>
+              <div className="text-micro text-secondary">Titles</div>
             </div>
             <div className="text-center">
-              <div className="font-bold text-foreground" style={{ color: teamColour } as React.CSSProperties}>{team.totalPoints.toLocaleString()}</div>
-              <div className="text-xs text-muted-foreground">Points</div>
+              <div className="font-display-bold text-heading-lg text-primary" style={{ color: teamColour }}>{team.totalPoints.toLocaleString()}</div>
+              <div className="text-micro text-secondary">Points</div>
             </div>
           </div>
 
           {/* Expand indicator */}
-          <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center text-muted-foreground">
-            <svg
+          <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center text-secondary">
+            <ChevronDown
               className={`w-5 h-5 transition-transform duration-300 ${isExpanded ? "rotate-180" : ""}`}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-            </svg>
+              aria-hidden="true"
+            />
           </div>
         </div>
 
         {/* Expanded seasons detail */}
         {isExpanded && (
-          <div className="mt-6 pt-6 border-t border-border/50 animate-slide-down">
+          <div className="mt-6 pt-6 border-t border-border-hairline animate-slide-down">
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-body-sm">
                 <thead>
-                  <tr className="text-left text-muted-foreground border-b border-border/50">
-                    <th className="pb-2 px-2 font-medium">Season</th>
-                    <th className="pb-2 px-2 font-medium text-center">Races</th>
-                    <th className="pb-2 px-2 font-medium text-center">Wins</th>
-                    <th className="pb-2 px-2 font-medium text-center">Podiums</th>
-                    <th className="pb-2 px-2 font-medium text-center">Poles</th>
-                    <th className="pb-2 px-2 font-medium text-center">Fastest Laps</th>
-                    <th className="pb-2 px-2 font-medium text-center">Points</th>
-                    <th className="pb-2 px-2 font-medium text-center">Position</th>
-                    <th className="pb-2 px-2 font-medium text-center">DNFs</th>
+                  <tr className="text-left text-secondary border-b border-border-hairline">
+                    <th className="pb-2 px-2 font-semibold uppercase tracking-wider text-micro">Season</th>
+                    <th className="pb-2 px-2 font-semibold uppercase tracking-wider text-micro text-center">Races</th>
+                    <th className="pb-2 px-2 font-semibold uppercase tracking-wider text-micro text-center">Wins</th>
+                    <th className="pb-2 px-2 font-semibold uppercase tracking-wider text-micro text-center">Podiums</th>
+                    <th className="pb-2 px-2 font-semibold uppercase tracking-wider text-micro text-center">Poles</th>
+                    <th className="pb-2 px-2 font-semibold uppercase tracking-wider text-micro text-center">Fastest Laps</th>
+                    <th className="pb-2 px-2 font-semibold uppercase tracking-wider text-micro text-center">Points</th>
+                    <th className="pb-2 px-2 font-semibold uppercase tracking-wider text-micro text-center">Position</th>
+                    <th className="pb-2 px-2 font-semibold uppercase tracking-wider text-micro text-center">DNFs</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -303,27 +304,27 @@ function TeamHistoryCard({
                     .slice()
                     .sort((a, b) => b.season - a.season)
                     .map((season) => (
-                      <tr key={season.season} className="border-b border-border/30 hover:bg-surface/50">
-                        <td className="py-3 px-2 font-medium text-foreground">{season.season}</td>
-                        <td className="py-3 px-2 text-center text-muted-foreground">{season.races}</td>
-                        <td className="py-3 px-2 text-center font-bold" style={{ color: teamColour } as React.CSSProperties}>{season.wins}</td>
-                        <td className="py-3 px-2 text-center font-bold" style={{ color: teamColour } as React.CSSProperties}>{season.podiums}</td>
-                        <td className="py-3 px-2 text-center font-bold" style={{ color: teamColour } as React.CSSProperties}>{season.poles}</td>
-                        <td className="py-3 px-2 text-center font-bold" style={{ color: teamColour } as React.CSSProperties}>{season.fastestLaps}</td>
-                        <td className="py-3 px-2 text-center font-medium text-foreground">{season.points.toLocaleString()}</td>
+                      <tr key={season.season} className="border-b border-border-hairline/50 hover:bg-white/5">
+                        <td className="py-3 px-2 font-mono-tabular font-medium text-primary">{season.season}</td>
+                        <td className="py-3 px-2 text-center text-secondary">{season.races}</td>
+                        <td className="py-3 px-2 text-center font-bold" style={{ color: teamColour }}>{season.wins}</td>
+                        <td className="py-3 px-2 text-center font-bold" style={{ color: teamColour }}>{season.podiums}</td>
+                        <td className="py-3 px-2 text-center font-bold" style={{ color: teamColour }}>{season.poles}</td>
+                        <td className="py-3 px-2 text-center font-bold" style={{ color: teamColour }}>{season.fastestLaps}</td>
+                        <td className="py-3 px-2 text-center font-mono-tabular font-medium text-primary">{season.points.toLocaleString()}</td>
                         <td className="py-3 px-2 text-center">
                           {season.position ? (
                             <span
-                              className="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-bold"
+                              className="inline-flex items-center justify-center w-8 h-8 rounded-full text-label font-bold"
                               style={{ background: `${teamColour}20`, color: teamColour } as React.CSSProperties}
                             >
                               {getOrdinal(season.position)}
                             </span>
                           ) : (
-                            <span className="text-muted-foreground">—</span>
+                            <span className="text-secondary">—</span>
                           )}
                         </td>
-                        <td className="py-3 px-2 text-center text-muted-foreground">{season.dnfs}</td>
+                        <td className="py-3 px-2 text-center text-secondary">{season.dnfs}</td>
                       </tr>
                     ))}
                 </tbody>
@@ -332,12 +333,6 @@ function TeamHistoryCard({
           </div>
         )}
       </div>
-    </Card>
+    </GlassCard>
   );
-}
-
-function getOrdinal(n: number): string {
-  const s = ["th", "st", "nd", "rd"];
-  const v = n % 100;
-  return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }

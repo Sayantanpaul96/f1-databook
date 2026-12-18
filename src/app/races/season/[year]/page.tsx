@@ -2,11 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { notFound } from "next/navigation";
 import Link from "next/link";
-import { RaceCard } from "../../_components/RaceCard";
+import { GlassCard, GlassBadge, GlassLoadingState, GlassErrorState } from "@/components/ui";
 import { Container, Section } from "@/components/ui/Container";
 import { Footer } from "@/components/layout/Footer";
+import { Flag } from "@/components/ui/Flag";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 interface RaceEvent {
   round: number;
@@ -31,24 +37,103 @@ interface RaceEvent {
 
 const ALL_SEASONS = [2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010];
 
-function RaceSkeleton() {
+function RaceCard({ event, index }: { event: RaceEvent; index: number }) {
+  const cardRef = useRef<any>(null);
+
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+
+    gsap.fromTo(
+      card,
+      { opacity: 0, y: 30 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.6,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: card,
+          start: "top 85%",
+          once: true,
+        },
+      }
+    );
+
+    return () => {
+      ScrollTrigger.getAll().forEach((t) => {
+        if (t.trigger === card) t.kill();
+      });
+    };
+  }, []);
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString("en-GB", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    });
+  };
+
+  const sessionColour = "#DC143C";
+
   return (
-    <div className="bg-surface rounded-2xl border border-border/50 p-6 animate-pulse">
-      <div className="flex items-center gap-4 mb-4">
-        <div className="w-12 h-12 rounded-xl bg-border/50" />
-        <div className="flex-1">
-          <div className="h-4 w-3/4 bg-border/50 rounded mb-2" />
-          <div className="h-3 w-1/2 bg-border/50 rounded" />
+    <GlassCard
+      ref={cardRef}
+      className="relative flex flex-col md:flex-row items-stretch md:items-center gap-4 p-4 md:p-6"
+      hover
+      strong
+      padding="none"
+      style={{ "--team-accent": sessionColour, "--team-glow": `${sessionColour}40` } as React.CSSProperties}
+    >
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[var(--team-accent)] to-[var(--team-glow)]" />
+
+      <div className="flex-shrink-0 w-16 md:w-20 text-center">
+        <div className="inline-flex items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-xl font-display-bold text-lg md:text-xl bg-gradient-to-br from-[var(--team-accent)] to-[var(--team-glow)] text-white shadow-lg">
+          {event.round}
         </div>
       </div>
-      <div className="space-y-3">
-        <div className="h-4 w-full bg-border/50 rounded" />
-        <div className="h-4 w-2/3 bg-border/50 rounded" />
-        <div className="h-4 w-1/2 bg-border/50 rounded" />
+
+      <div className="flex-1 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <Flag code={event.countryCode} size="md" className="flex-shrink-0" />
+          <div>
+            <h3 className="font-display-bold text-heading-lg text-primary">{event.name}</h3>
+            <p className="text-body-sm text-secondary">{event.circuit}, {event.country}</p>
+          </div>
+        </div>
+
+        <div className="flex flex-col items-start md:items-end gap-1 text-body-sm">
+          <GlassBadge variant="default" size="sm" className="gap-1.5">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>{formatDate(event.date)}</span>
+          </GlassBadge>
+        </div>
       </div>
-    </div>
+
+      <div className="flex-shrink-0 w-40 md:w-48 flex flex-col items-center gap-2">
+        <GlassBadge variant="team" size="sm" team="custom" teamAccent={sessionColour}>
+          Race
+        </GlassBadge>
+        <Link
+          href={`/races/${event.meetingKey}-${event.sessionKey}`}
+          className="w-full text-center px-4 py-2.5 rounded-xl font-medium transition-all"
+          style={{
+            background: `linear-gradient(135deg, ${sessionColour}, ${sessionColour}CC)`,
+            color: "#000",
+          } as React.CSSProperties}
+        >
+          View Result
+        </Link>
+      </div>
+    </GlassCard>
   );
 }
+
+import { useRef } from "react";
 
 export default function RaceSeasonPage() {
   const params = useParams();
@@ -84,22 +169,23 @@ export default function RaceSeasonPage() {
 
   if (loading || isNaN(year)) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[var(--color-bg-main)]">
         <main className="flex-1 pt-16">
           <Container size="2xl">
-            <Section paddingY="xl" background="gradient">
+            <Section paddingY="xl" className="relative">
+              <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-accent-primary)]/10 via-transparent to-transparent" />
               <Container size="2xl">
-                <div className="text-center max-w-3xl mx-auto">
-                  <div className="h-12 w-3/4 bg-border/50 rounded mx-auto mb-6 animate-pulse" />
-                  <div className="h-6 w-1/2 bg-border/50 rounded mx-auto animate-pulse" />
+                <div className="relative z-10 text-center max-w-3xl mx-auto animate-pulse">
+                  <div className="h-12 w-3/4 bg-[var(--color-border-hairline)] rounded mx-auto mb-6" />
+                  <div className="h-6 w-1/2 bg-[var(--color-border-hairline)] rounded mx-auto" />
                 </div>
               </Container>
             </Section>
-            <Section paddingY="xl" background="default">
+            <Section paddingY="xl">
               <Container size="2xl">
                 <div className="space-y-4">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <RaceSkeleton key={i} />
+                    <GlassLoadingState key={i} variant="pulse" />
                   ))}
                 </div>
               </Container>
@@ -113,14 +199,31 @@ export default function RaceSeasonPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[var(--color-bg-main)]">
         <main className="flex-1 pt-16">
           <Container size="2xl">
-            <Section paddingY="xl" background="default">
+            <Section paddingY="xl" className="relative">
+              <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-accent-primary)]/10 via-transparent to-transparent" />
               <Container size="2xl">
-                <div className="text-center py-20 text-muted-foreground">
-                  <p>Error loading races: {error}</p>
+                <div className="relative z-10 text-center max-w-3xl mx-auto">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-6" style={{ borderColor: "var(--color-border-hairline)" }}>
+                    <span className="text-micro font-semibold uppercase tracking-wider text-[var(--color-accent-primary)]">{year} Season</span>
+                    <span className="w-1.5 h-1.5 rounded-full" style={{ background: "var(--color-accent-primary)" }} />
+                    <span className="text-micro font-medium text-secondary">— Races</span>
+                  </div>
+                  <h1 className="font-display-bold text-display-xl md:text-display-2xl text-primary mb-4">
+                    {year} Race Results
+                  </h1>
                 </div>
+              </Container>
+            </Section>
+            <Section paddingY="xl">
+              <Container size="2xl">
+                <GlassErrorState
+                  title="Failed to Load Races"
+                  message={error}
+                  onRetry={() => window.location.reload()}
+                />
               </Container>
             </Section>
           </Container>
@@ -131,17 +234,23 @@ export default function RaceSeasonPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[var(--color-bg-main)]">
       <main className="flex-1 pt-16">
         <Container size="2xl">
           {/* Races Hero */}
-          <Section paddingY="xl" background="gradient">
+          <Section paddingY="xl" className="relative">
+            <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-accent-primary)]/10 via-transparent to-transparent" />
             <Container size="2xl">
-              <div className="text-center max-w-3xl mx-auto">
-                <h1 className="text-display-md font-heading font-black tracking-tight text-foreground mb-6">
+              <div className="relative z-10 text-center max-w-3xl mx-auto">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-6" style={{ borderColor: "var(--color-border-hairline)" }}>
+                  <span className="text-micro font-semibold uppercase tracking-wider text-[var(--color-accent-primary)]">{year} Season</span>
+                  <span className="w-1.5 h-1.5 rounded-full" style={{ background: "var(--color-accent-primary)" }} />
+                  <span className="text-micro font-medium text-secondary">{completedRaces.length || "—"} Races</span>
+                </div>
+                <h1 className="font-display-bold text-display-xl md:text-display-2xl text-primary mb-4">
                   {year} Race Results
                 </h1>
-                <p className="text-lg text-muted-foreground leading-relaxed">
+                <p className="text-body-lg md:text-heading-sm text-secondary max-w-2xl mx-auto leading-relaxed">
                   Complete results from every {year} Formula 1 Grand Prix.
                   Finishing orders, fastest laps, pit strategies, and more.
                 </p>
@@ -150,10 +259,10 @@ export default function RaceSeasonPage() {
           </Section>
 
           {/* Races List */}
-          <Section paddingY="xl" background="default">
+          <Section paddingY="xl">
             <Container size="2xl">
               {completedRaces.length === 0 ? (
-                <div className="text-center py-20 text-muted-foreground">
+                <div className="text-center py-20 text-secondary">
                   <p>No completed races yet for the {year} season.</p>
                 </div>
               ) : (
@@ -167,13 +276,13 @@ export default function RaceSeasonPage() {
           </Section>
 
           {/* Other Seasons */}
-          <Section paddingY="xl" background="surface">
+          <Section paddingY="xl" className="bg-obsidian-900/50">
             <Container size="2xl">
               <div className="text-center">
-                <h2 className="text-display-sm font-heading font-bold text-foreground mb-4">
+                <h2 className="font-display-bold text-display-sm text-primary mb-4">
                   Other Seasons
                 </h2>
-                <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
+                <p className="text-secondary mb-8 max-w-2xl mx-auto">
                   Explore Formula 1 race results from other seasons.
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
@@ -181,7 +290,7 @@ export default function RaceSeasonPage() {
                     <Link
                       key={y}
                       href={`/races/season/${y}`}
-                      className="px-4 py-2 bg-background border border-border/50 rounded-xl text-sm font-medium text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all"
+                      className="glass-link px-4 py-2 rounded-xl text-body-sm font-medium transition-all"
                     >
                       {y}
                     </Link>

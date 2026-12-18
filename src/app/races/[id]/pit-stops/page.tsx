@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import { GlassCard, GlassBadge, GlassLoadingState, GlassErrorState, GlassEmptyState, EmptyState } from "@/components/ui";
 import { Container, Section } from "@/components/ui/Container";
 import { Footer } from "@/components/layout/Footer";
 import { AlertTriangle, Info } from "lucide-react";
@@ -82,41 +83,42 @@ export default function RacePitStopsPage() {
 
   if (loading || isNaN(meetingKey) || isNaN(sessionKey)) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[var(--color-bg-main)]">
         <main className="flex-1 pt-16">
           <Container size="2xl">
-            <Section paddingY="xl" background="gradient">
+            <Section paddingY="xl" className="relative">
+              <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-accent-primary)]/10 via-transparent to-transparent" />
               <Container size="2xl">
-                <div className="animate-pulse space-y-8">
-                  <div className="h-8 bg-surface/50 rounded w-1/4" />
-                  <div className="h-12 bg-surface/50 rounded w-1/2" />
+                <div className="relative z-10 animate-pulse space-y-8">
+                  <div className="h-8 bg-[var(--color-surface-base)]/50 rounded w-1/4" />
+                  <div className="h-12 bg-[var(--color-surface-base)]/50 rounded w-1/2" />
                 </div>
               </Container>
             </Section>
-            <Section paddingY="xl" background="default">
+            <Section paddingY="xl">
               <Container size="2xl">
                 <div className="animate-pulse space-y-8">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <div key={i} className="bg-surface rounded-2xl border border-border/50 p-6">
+                    <div key={i} className="bg-[var(--color-surface-base)] rounded-2xl border border-[var(--color-border-hairline)] p-6">
                       <div className="flex items-center gap-4 mb-4">
-                        <div className="w-12 h-12 rounded-xl bg-border/50" />
-                        <div className="h-6 w-24 bg-border/50 rounded" />
+                        <div className="w-12 h-12 rounded-xl bg-[var(--color-border-hairline)]" />
+                        <div className="h-6 w-24 bg-[var(--color-border-hairline)] rounded" />
                       </div>
                       <div className="overflow-x-auto">
                         <table className="w-full">
                           <thead>
-                            <tr className="border-b border-border/50">
-                              <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Lap</th>
-                              <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">Time</th>
-                              <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wired">Duration</th>
+                            <tr className="border-b border-[var(--color-border-hairline)]">
+                              <th className="px-4 py-3 text-left text-xs font-semibold text-secondary uppercase tracking-wider">Lap</th>
+                              <th className="px-4 py-3 text-center text-xs font-semibold text-secondary uppercase tracking-wider">Time</th>
+                              <th className="px-4 py-3 text-center text-xs font-semibold text-secondary uppercase tracking-wider">Duration</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-border/30">
+                          <tbody className="divide-y divide-[var(--color-border-hairline)]/50">
                             {Array.from({ length: 3 }).map((_, j) => (
-                              <tr key={j} className="hover:bg-background/50 transition-colors">
-                                <td className="px-4 py-3 font-mono text-muted-foreground">—</td>
-                                <td className="px-4 py-3 text-center font-mono text-foreground">—</td>
-                                <td className="px-4 py-3 text-center font-mono font-semibold text-accent">—</td>
+                              <tr key={j} className="hover:bg-white/5 transition-colors">
+                                <td className="px-4 py-3 font-mono text-secondary">—</td>
+                                <td className="px-4 py-3 text-center font-mono text-secondary">—</td>
+                                <td className="px-4 py-3 text-center font-mono font-semibold text-[var(--color-accent-primary)]">—</td>
                               </tr>
                             ))}
                           </tbody>
@@ -136,17 +138,17 @@ export default function RacePitStopsPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[var(--color-bg-main)]">
         <main className="flex-1 pt-16">
           <div className="max-w-2xl mx-auto px-6 py-20 text-center">
-            <div className="p-4 bg-destructive/10 rounded-2xl w-fit mx-auto mb-6">
-              <AlertTriangle className="w-10 h-10 text-destructive mx-auto mb-3" />
+            <div className="p-4 glass rounded-2xl w-fit mx-auto mb-6 border border-[var(--color-border-hairline)]" style={{ background: "rgba(245,34,50,0.1)" }}>
+              <AlertTriangle className="w-10 h-10 text-[var(--color-accent-primary)] mx-auto mb-3" />
             </div>
-            <h1 className="text-2xl font-bold text-foreground mb-3">Failed to Load Data</h1>
-            <p className="text-muted-foreground mb-6">{error}</p>
+            <h1 className="font-display-bold text-2xl text-primary mb-3">Failed to Load Data</h1>
+            <p className="text-secondary mb-6">{error}</p>
             <button
               onClick={() => window.location.reload()}
-              className="px-6 py-3 bg-accent text-accent-foreground rounded-xl font-medium hover:opacity-90 transition-opacity"
+              className="px-6 py-3 bg-[var(--color-accent-primary)] text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
             >
               Retry
             </button>
@@ -159,25 +161,25 @@ export default function RacePitStopsPage() {
 
   if (notFoundError || !race) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[var(--color-bg-main)]">
         <main className="flex-1 pt-16">
           <div className="max-w-2xl mx-auto px-6 py-20 text-center">
-            <div className="p-4 bg-muted/50 rounded-2xl w-fit mx-auto mb-6">
-              <Info className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+            <div className="p-4 glass rounded-2xl w-fit mx-auto mb-6 border border-[var(--color-border-hairline)]">
+              <Info className="w-10 h-10 text-secondary mx-auto mb-3" />
             </div>
-            <h1 className="text-2xl font-bold text-foreground mb-3">No Data Available</h1>
-            <p className="text-muted-foreground mb-6">
+            <h1 className="font-display-bold text-2xl text-primary mb-3">No Data Available</h1>
+            <p className="text-secondary mb-6">
               {notFoundError || "No pit stop data found for this race."}
             </p>
-            <p className="text-sm text-muted-foreground/70 mb-8">
+            <p className="text-sm text-secondary/70 mb-8">
               The race may not have occurred yet or data is not available.
             </p>
-            <a
+            <Link
               href="/races"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-background border border-border/50 rounded-xl font-medium text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 glass rounded-xl font-medium text-secondary border border-[var(--color-border-hairline)] hover:border-[var(--color-accent-primary)]/50 hover:bg-[var(--color-accent-primary)]/10 transition-all"
             >
               ← Back to Races
-            </a>
+            </Link>
           </div>
         </main>
         <Footer />
@@ -194,25 +196,26 @@ export default function RacePitStopsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[var(--color-bg-main)]">
       <main className="flex-1 pt-16">
-        <Section paddingY="xl" background="gradient">
+        <Section paddingY="xl" className="relative">
+          <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-accent-primary)]/10 via-transparent to-transparent" />
           <Container size="2xl">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
               <div>
-                <p className="text-sm font-medium text-accent uppercase tracking-wider mb-2">
+                <p className="text-micro font-semibold uppercase tracking-wider text-[var(--color-accent-primary)] mb-2">
                   {race.year} {race.name}
                 </p>
-                <h1 className="text-display-md font-heading font-black tracking-tight text-foreground mb-4">
+                <h1 className="font-display-bold text-display-xl md:text-display-2xl text-primary mb-4">
                   Pit Stops
                 </h1>
-                <p className="text-lg text-muted-foreground max-w-2xl">
+                <p className="text-body-lg text-secondary max-w-2xl">
                   Detailed pit stop analysis for every driver. Stop times, lap numbers, and strategy.
                 </p>
               </div>
               <Link
                 href={`/races/${race.meetingKey}-${race.sessionKey}`}
-                className="px-6 py-3 bg-background border border-border/50 rounded-xl font-medium text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all"
+                className="glass-link px-6 py-3 rounded-xl font-medium text-body-sm transition-all"
               >
                 ← Back to Race
               </Link>
@@ -220,44 +223,47 @@ export default function RacePitStopsPage() {
           </Container>
         </Section>
 
-        <Section paddingY="xl" background="default">
+        <Section paddingY="xl">
           <Container size="2xl">
             {pitStops.length === 0 ? (
-              <div className="text-center py-20 text-muted-foreground">
-                <p>Pit stop data not available for this race.</p>
-              </div>
+              <EmptyState
+                illustration={<svg className="w-12 h-12 text-muted/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>}
+                title="No Pit Stop Data"
+                message="Pit stop data not available for this race."
+                size="lg"
+              />
             ) : (
-              <div className="space-y-8">
+              <div className="space-y-6">
                 {Array.from(stopsByDriver.entries())
                   .sort((a, b) => a[0] - b[0])
                   .map(([driverNumber, stops]) => (
-                    <div key={driverNumber} className="bg-surface rounded-2xl border border-border/50 p-6">
-                      <div className="flex items-center gap-4 mb-4 pb-4 border-b border-border/30">
-                        <div className="w-12 h-12 rounded-xl bg-accent/20 flex items-center justify-center">
-                          <span className="font-heading font-bold text-accent text-xl">{driverNumber}</span>
+                    <GlassCard key={driverNumber} className="p-6" hover strong>
+                      <div className="flex items-center gap-4 mb-4 pb-4 border-b border-[var(--color-border-hairline)]">
+                        <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(245,34,50,0.1)" }}>
+                          <span className="font-display-bold text-xl text-[var(--color-accent-primary)]">{driverNumber}</span>
                         </div>
                         <div>
-                          <h3 className="text-lg font-bold text-foreground">Driver #{driverNumber}</h3>
-                          <p className="text-sm text-muted-foreground">{stops.length} pit stop{stops.length !== 1 ? "s" : ""}</p>
+                          <h3 className="font-display-bold text-heading-lg text-primary">Driver #{driverNumber}</h3>
+                          <p className="text-body-sm text-secondary">{stops.length} pit stop{stops.length !== 1 ? "s" : ""}</p>
                         </div>
                       </div>
                       <div className="overflow-x-auto">
                         <table className="w-full">
                           <thead>
-                            <tr className="border-b border-border/50">
-                              <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Lap</th>
-                              <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">Time</th>
-                              <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wired">Duration</th>
+                            <tr className="border-b border-[var(--color-border-hairline)]">
+                              <th className="px-4 py-3 text-left text-xs font-semibold text-secondary uppercase tracking-wider">Lap</th>
+                              <th className="px-4 py-3 text-center text-xs font-semibold text-secondary uppercase tracking-wider">Time</th>
+                              <th className="px-4 py-3 text-center text-xs font-semibold text-secondary uppercase tracking-wider">Duration</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-border/30">
+                          <tbody className="divide-y divide-[var(--color-border-hairline)]/50">
                             {stops.map((stop, index) => (
-                              <tr key={index} className="hover:bg-background/50 transition-colors">
-                                <td className="px-4 py-3 font-mono text-muted-foreground">{stop.lap_number}</td>
-                                <td className="px-4 py-3 text-center font-mono text-foreground">
+                              <tr key={index} className="hover:bg-white/5 transition-colors">
+                                <td className="px-4 py-3 font-mono text-secondary">{stop.lap_number}</td>
+                                <td className="px-4 py-3 text-center font-mono text-secondary">
                                   {new Date(stop.date).toLocaleTimeString("en-US", { hour12: false, minute: "2-digit", second: "2-digit", hour: "2-digit" })}
                                 </td>
-                                <td className="px-4 py-3 text-center font-mono font-semibold text-accent">
+                                <td className="px-4 py-3 text-center font-mono font-semibold text-[var(--color-accent-primary)]">
                                   {(stop.pit_duration / 1000).toFixed(3)}s
                                 </td>
                               </tr>
@@ -265,7 +271,7 @@ export default function RacePitStopsPage() {
                           </tbody>
                         </table>
                       </div>
-                    </div>
+                    </GlassCard>
                   ))}
               </div>
             )}

@@ -3,9 +3,11 @@
 import { useRef, useEffect, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { GlassTabs, GlassCard, GlassBadge } from "@/components/ui";
 import { Flag } from "@/components/ui/Flag";
-import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
+import { SplitText } from "@/components/animations/SplitText";
+import { Container } from "@/components/ui/Container";
+import { Trophy } from "lucide-react";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -39,7 +41,7 @@ interface Team {
   };
 }
 
-// Historical driver data for each team (simplified)
+// Historical driver data for each team
 const TEAM_DRIVERS_HISTORY: Record<string, Array<{
   name: string;
   number: number;
@@ -124,17 +126,19 @@ export function TeamDriverLineup({ team }: TeamDriverLineupProps) {
     if (!section) return;
 
     const ctx = gsap.context(() => {
-      gsap.from(section.querySelectorAll(".driver-card"), {
-        opacity: 0,
-        y: 30,
-        duration: 0.6,
-        ease: "power3.out",
-        stagger: 0.08,
-        scrollTrigger: {
-          trigger: section,
-          start: "top 80%",
-          once: true,
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top 80%",
+        onEnter: () => {
+          gsap.from(".driver-card", {
+            opacity: 0,
+            y: 30,
+            duration: 0.6,
+            ease: "power3.out",
+            stagger: 0.08,
+          });
         },
+        once: true,
       });
     }, section);
 
@@ -146,54 +150,24 @@ export function TeamDriverLineup({ team }: TeamDriverLineupProps) {
   const legendDrivers = historicalDrivers.filter(d => !d.years.includes("Present") && !d.years.includes("2024"));
 
   return (
-    <section ref={sectionRef} className="py-20 bg-background">
-      <div className="max-w-7xl mx-auto px-4">
+    <section ref={sectionRef} className="py-20 bg-obsidian-900/50">
+      <Container size="2xl">
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <h2 className="text-display-md font-heading font-bold tracking-tight text-foreground mb-4">
-            Driver Lineup
-          </h2>
-          <p className="text-lg text-muted-foreground">
-            Current squad and team legends who made history
-          </p>
+          <SplitText text="DRIVER LINEUP" as="h2" className="font-display-bold text-display-md text-primary mb-4" split="words" stagger={0.08} />
+          <p className="text-body-lg text-secondary">Current squad and team legends who made history</p>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex justify-center gap-2 mb-12" role="tablist">
-          <button
-            role="tab"
-            aria-selected={activeTab === "current"}
-            onClick={() => setActiveTab("current")}
-            className={`px-6 py-3 rounded-xl font-semibold transition-all duration-300 ${
-              activeTab === "current"
-                ? "text-white shadow-lg"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-            style={{
-              background: activeTab === "current"
-                ? `linear-gradient(135deg, ${team.colour}, ${team.secondaryColour || team.colour})`
-                : "transparent",
-            } as React.CSSProperties}
-          >
-            Current Squad
-          </button>
-          <button
-            role="tab"
-            aria-selected={activeTab === "legends"}
-            onClick={() => setActiveTab("legends")}
-            className={`px-6 py-3 rounded-xl font-semibold transition-all duration-300 ${
-              activeTab === "legends"
-                ? "text-white shadow-lg"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-            style={{
-              background: activeTab === "legends"
-                ? `linear-gradient(135deg, ${team.secondaryColour || team.colour}, ${team.colour})`
-                : "transparent",
-            } as React.CSSProperties}
-          >
-            Team Legends
-          </button>
-        </div>
+        <GlassTabs
+          tabs={[
+            { id: "current", label: "Current Squad" },
+            { id: "legends", label: "Team Legends" },
+          ]}
+          activeTab={activeTab}
+          onChange={(tabId) => setActiveTab(tabId as "current" | "legends")}
+          variant="pills"
+          className="justify-center mb-12"
+        />
 
         {/* Drivers Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -208,11 +182,11 @@ export function TeamDriverLineup({ team }: TeamDriverLineupProps) {
         </div>
 
         {(activeTab === "current" ? currentDrivers : legendDrivers).length === 0 && (
-          <div className="text-center py-16 text-muted-foreground">
+          <div className="text-center py-16 text-secondary col-span-full">
             <p>No drivers found for this category.</p>
           </div>
         )}
-      </div>
+      </Container>
     </section>
   );
 }
@@ -233,63 +207,61 @@ interface DriverCardProps {
 
 function DriverCard({ driver, teamColour, teamSecondaryColour }: DriverCardProps) {
   return (
-    <Card
+    <GlassCard
       className="driver-card relative overflow-hidden group h-full"
-      style={{
-        "--driver-color": teamColour,
-        "--driver-secondary": teamSecondaryColour,
-      } as React.CSSProperties}
+      hover
+      strong
+      padding="none"
+      style={{ "--team-accent": teamColour, "--team-secondary": teamSecondaryColour } as React.CSSProperties}
     >
-      {/* Number badge */}
-      <div
-        className="absolute top-4 right-4 z-10 px-3 py-1 rounded-full text-xs font-black"
-        style={{ background: teamColour, color: "#000" } as React.CSSProperties}
-      >
-        #{driver.number}
-      </div>
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[var(--team-accent)] to-[var(--team-secondary)]" />
 
-      <div className="p-6 relative">
-        {/* Driver name and flag */}
-        <div className="flex items-start justify-between gap-4 mb-4">
-          <div className="flex-1 min-w-0">
-            <h3 className="text-xl font-heading font-bold text-foreground truncate">
-              {driver.name}
-            </h3>
-            <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
-              <Flag code={driver.nationality} size="sm" />
-              <span>{driver.years}</span>
-            </div>
-          </div>
-          {driver.championships > 0 && (
-            <div className="flex-shrink-0 flex items-center gap-1">
-              <span className="text-2xl">🏆</span>
-              <span className="text-sm font-bold text-foreground">{driver.championships}</span>
-            </div>
-          )}
+      <div className="p-6 relative h-full flex flex-col">
+        {/* Number badge */}
+        <div className="absolute top-4 right-4 z-10 flex items-center justify-center">
+          <GlassBadge variant="team" size="sm" team="custom" teamAccent={teamColour} className="px-3 py-1">
+            #{driver.number}
+          </GlassBadge>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-3 gap-3 mb-4">
-          <div className="text-center p-3 rounded-lg bg-surface">
-            <div className="text-2xl font-heading font-bold text-foreground">{driver.wins}</div>
-            <div className="text-xs text-muted-foreground">Wins</div>
+        <div className="flex-1 flex flex-col">
+          {/* Driver name and flag */}
+          <div className="flex items-start justify-between gap-4 mb-4">
+            <div className="flex-1 min-w-0">
+              <h3 className="font-display-bold text-heading-lg text-primary truncate">{driver.name}</h3>
+              <div className="flex items-center gap-2 mt-1 text-body-sm text-secondary">
+                <Flag code={driver.nationality} size="sm" />
+                <span>{driver.years}</span>
+              </div>
+            </div>
+            {driver.championships > 0 && (
+              <div className="flex-shrink-0 flex items-center gap-1">
+                <Trophy className="h-5 w-5 text-accent-secondary" aria-hidden="true" />
+                <span className="text-body font-bold text-primary">{driver.championships}</span>
+              </div>
+            )}
           </div>
-          <div className="text-center p-3 rounded-lg bg-surface">
-            <div className="text-2xl font-heading font-bold text-foreground">{driver.podiums}</div>
-            <div className="text-xs text-muted-foreground">Podiums</div>
-          </div>
-          <div className="text-center p-3 rounded-lg bg-surface">
-            <div className="text-2xl font-heading font-bold text-foreground">{driver.championships}</div>
-            <div className="text-xs text-muted-foreground">Titles</div>
-          </div>
-        </div>
 
-        {/* Team color accent */}
-        <div
-          className="absolute bottom-0 left-0 right-0 h-1"
-          style={{ background: `linear-gradient(90deg, var(--driver-color), var(--driver-secondary))` } as React.CSSProperties}
-        />
+          {/* Stats */}
+          <div className="grid grid-cols-3 gap-3 mb-4">
+            <div className="text-center p-3 rounded-lg glass">
+              <div className="font-display-bold text-heading-xl text-primary">{driver.wins}</div>
+              <div className="text-micro text-secondary">Wins</div>
+            </div>
+            <div className="text-center p-3 rounded-lg glass">
+              <div className="font-display-bold text-heading-xl text-primary">{driver.podiums}</div>
+              <div className="text-micro text-secondary">Podiums</div>
+            </div>
+            <div className="text-center p-3 rounded-lg glass">
+              <div className="font-display-bold text-heading-xl text-primary">{driver.championships}</div>
+              <div className="text-micro text-secondary">Titles</div>
+            </div>
+          </div>
+
+          {/* Team color accent */}
+          <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-[var(--team-accent)] to-[var(--team-secondary)]" />
+        </div>
       </div>
-    </Card>
+    </GlassCard>
   );
 }

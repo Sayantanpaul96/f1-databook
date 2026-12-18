@@ -3,11 +3,8 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Link from "next/link";
 import { SplitText } from "@/components/animations/SplitText";
-import { Button } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
-import { Flag } from "@/components/ui/Flag";
+import { GlassCard, GlassLink, GlassPositionBadge } from "@/components/ui";
 import { Container } from "@/components/ui/Container";
 import { ChevronRight } from "lucide-react";
 
@@ -15,28 +12,35 @@ gsap.registerPlugin(ScrollTrigger);
 
 interface DriverStanding {
   position: number;
-  name: string;
-  teamName: string;
-  teamColour: string;
+  driver: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    number: number;
+    team: { id: string; name: string; colour: string };
+    nationality: string;
+  };
   points: number;
-  driverNumber: number;
-  nationality: string;
+  wins: number;
 }
 
 interface HomeChampionshipStandingsProps {
   standings: DriverStanding[];
-  season: number;
 }
 
-export function HomeChampionshipStandings({ standings, season }: HomeChampionshipStandingsProps) {
-  const championshipRef = useRef<HTMLDivElement>(null);
+export function HomeChampionshipStandings({ standings }: HomeChampionshipStandingsProps) {
+  const standingsRef = useRef<HTMLDivElement>(null);
+  const top5 = standings.slice(0, 5);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
-        trigger: championshipRef.current,
+        trigger: standingsRef.current,
         start: "top 75%",
-        onEnter: () => gsap.fromTo(".champ-row", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.6, stagger: 0.08, ease: "expo.out" }),
+        onEnter: () => {
+          gsap.fromTo(".standing-row", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.6, stagger: 0.08, ease: "expo.out" });
+          gsap.fromTo(".standing-header", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" });
+        },
         once: true,
       });
     });
@@ -45,65 +49,79 @@ export function HomeChampionshipStandings({ standings, season }: HomeChampionshi
   }, []);
 
   return (
-    <div ref={championshipRef}>
-      <div className="flex items-end justify-between mb-10">
+    <Container size="2xl" ref={standingsRef}>
+      <div className="flex items-end justify-between mb-8">
         <div>
-          <SplitText text="CHAMPIONSHIP STANDINGS" as="h2" className="font-display text-display-md text-primary mb-2" split="words" stagger={0.08} />
-          <p className="text-body text-secondary">Top 5 drivers after the {season} season</p>
+          <SplitText text="CHAMPIONSHIP STANDINGS" as="h2" className="font-display-bold text-display-md text-primary mb-2 standing-header" split="words" stagger={0.08} />
+          <p className="text-body text-secondary">Top 5 drivers in the 2024 championship</p>
         </div>
-        <Badge variant="accent" size="md" dot>Live Standings</Badge>
+        <GlassLink
+          variant="ghost"
+          size="md"
+          href="/championship"
+          rightIcon={<ChevronRight className="h-4 w-4" aria-hidden="true" />}
+          className="whitespace-nowrap"
+        >
+          View Full Standings
+        </GlassLink>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-left" role="table">
-          <thead>
-            <tr className="border-b border-default">
-              <th className="pb-4 text-label text-secondary font-mono">POS</th>
-              <th className="pb-4 text-label text-secondary">DRIVER</th>
-              <th className="pb-4 text-label text-secondary">TEAM</th>
-              <th className="pb-4 text-label text-secondary font-mono tabular-nums">PTS</th>
-            </tr>
-          </thead>
-          <tbody>
-            {standings.map((entry) => (
-              <tr
-                key={entry.name}
-                className="champ-row border-b border-default/50 hover:bg-surface-elevated transition-colors"
-                style={{ opacity: 0, transform: "translateX(-30px)" }}
-              >
-                <td className="py-4 font-display text-heading-md text-primary">{entry.position}</td>
-                <td className="py-4">
-                  <div className="flex items-center gap-3">
-                    <Flag code={entry.nationality} size="sm" variant="rectangle" />
-                    <div>
-                      <p className="font-medium text-primary">{entry.name}</p>
-                      <p className="text-micro text-secondary font-mono">#{entry.driverNumber}</p>
-                    </div>
-                  </div>
-                </td>
-                <td className="py-4 text-body text-secondary">
-                  <span
-                    className="inline-flex items-center gap-2 px-2 py-1 rounded-full text-xs font-medium"
-                    style={{ backgroundColor: `${entry.teamColour}20`, color: entry.teamColour } as React.CSSProperties}
-                  >
-                    {entry.teamName}
+      <GlassCard className="overflow-hidden" padding="none">
+        <div className="grid grid-cols-[auto_1fr_auto_auto_auto] gap-4 px-6 py-4 text-micro font-medium text-secondary uppercase tracking-wider border-b border-border-hairline standing-header">
+          <div className="w-10 text-center">POS</div>
+          <div>DRIVER</div>
+          <div className="text-center hidden sm:block">TEAM</div>
+          <div className="text-center w-20 font-mono-tabular">PTS</div>
+          <div className="text-center w-16 font-mono-tabular">WINS</div>
+        </div>
+
+        <div className="divide-y divide-border-hairline">
+          {top5.map((standing) => (
+            <div
+              key={standing.driver.id}
+              className="standing-row grid grid-cols-[auto_1fr_auto_auto_auto] gap-4 px-6 py-4 items-center transition-colors duration-fast hover:bg-white/3"
+              style={{ opacity: 0, transform: "translateX(-30px)" }}
+            >
+              <div className="relative w-10">
+                <GlassPositionBadge
+                  position={standing.position}
+                  podium
+                  size="sm"
+                  className="flex items-center justify-center"
+                >
+                  {standing.position}
+                </GlassPositionBadge>
+              </div>
+
+              <div className="flex items-center gap-4 min-w-0">
+                <div className="w-8 h-8 rounded-full bg-[var(--team-accent)]/20 flex items-center justify-center shrink-0" style={{ "--team-accent": standing.driver.team.colour } as React.CSSProperties}>
+                  <span className="font-display-bold text-sm text-[var(--team-accent)] font-mono-tabular">
+                    {standing.driver.number}
                   </span>
-                </td>
-                <td className="py-4 font-display text-heading-md text-accent tabular-nums">{entry.points}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                </div>
+                <div className="min-w-0">
+                  <p className="font-display-bold text-body text-primary truncate">
+                    {standing.driver.firstName} {standing.driver.lastName}
+                  </p>
+                  <p className="text-micro text-secondary font-mono-tabular">{standing.driver.nationality}</p>
+                </div>
+              </div>
 
-      <div className="mt-8 text-center">
-        <Button variant="outline" size="md" asChild>
-          <Link href="/championship/drivers" className="flex items-center gap-2">
-            Full Driver Standings
-            <ChevronRight className="h-4 w-4" />
-          </Link>
-        </Button>
-      </div>
-    </div>
+              <div className="text-center hidden sm:block">
+                <span className="font-medium text-body-sm text-secondary">{standing.driver.team.name}</span>
+              </div>
+
+              <div className="text-center w-20 font-mono-tabular font-display-bold text-heading-md text-primary">
+                {standing.points}
+              </div>
+
+              <div className="text-center w-16 font-mono-tabular font-display-bold text-heading-md text-accent-secondary">
+                {standing.wins}
+              </div>
+            </div>
+          ))}
+        </div>
+      </GlassCard>
+    </Container>
   );
 }

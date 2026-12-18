@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import { GlassCard, GlassBadge, GlassLoadingState, GlassErrorState, GlassEmptyState, EmptyState } from "@/components/ui";
 import { Container, Section } from "@/components/ui/Container";
 import { Footer } from "@/components/layout/Footer";
 import { AlertTriangle, Info } from "lucide-react";
@@ -95,29 +96,30 @@ export default function RaceTyresPage() {
 
   if (loading || isNaN(meetingKey) || isNaN(sessionKey)) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[var(--color-bg-main)]">
         <main className="flex-1 pt-16">
           <Container size="2xl">
-            <Section paddingY="xl" background="gradient">
+            <Section paddingY="xl" className="relative">
+              <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-accent-primary)]/10 via-transparent to-transparent" />
               <Container size="2xl">
-                <div className="animate-pulse space-y-8">
-                  <div className="h-8 bg-surface/50 rounded w-1/4" />
-                  <div className="h-12 bg-surface/50 rounded w-1/2" />
+                <div className="relative z-10 animate-pulse space-y-8">
+                  <div className="h-8 bg-[var(--color-surface-base)]/50 rounded w-1/4" />
+                  <div className="h-12 bg-[var(--color-surface-base)]/50 rounded w-1/2" />
                 </div>
               </Container>
             </Section>
-            <Section paddingY="xl" background="default">
+            <Section paddingY="xl">
               <Container size="2xl">
                 <div className="animate-pulse space-y-8">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <div key={i} className="bg-surface rounded-2xl border border-border/50 p-6">
+                    <div key={i} className="bg-[var(--color-surface-base)] rounded-2xl border border-[var(--color-border-hairline)] p-6">
                       <div className="flex items-center gap-4 mb-4">
-                        <div className="w-12 h-12 rounded-xl bg-border/50" />
-                        <div className="h-6 w-24 bg-border/50 rounded" />
+                        <div className="w-12 h-12 rounded-xl bg-[var(--color-border-hairline)]" />
+                        <div className="h-6 w-24 bg-[var(--color-border-hairline)] rounded" />
                       </div>
                       <div className="space-y-3">
-                        <div className="h-16 bg-border/50 rounded" />
-                        <div className="h-16 bg-border/50 rounded" />
+                        <div className="h-16 bg-[var(--color-border-hairline)] rounded" />
+                        <div className="h-16 bg-[var(--color-border-hairline)] rounded" />
                       </div>
                     </div>
                   ))}
@@ -133,17 +135,17 @@ export default function RaceTyresPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[var(--color-bg-main)]">
         <main className="flex-1 pt-16">
           <div className="max-w-2xl mx-auto px-6 py-20 text-center">
-            <div className="p-4 bg-destructive/10 rounded-2xl w-fit mx-auto mb-6">
-              <AlertTriangle className="w-10 h-10 text-destructive mx-auto mb-3" />
+            <div className="p-4 glass rounded-2xl w-fit mx-auto mb-6 border border-[var(--color-border-hairline)]" style={{ background: "rgba(245,34,50,0.1)" }}>
+              <AlertTriangle className="w-10 h-10 text-[var(--color-accent-primary)] mx-auto mb-3" />
             </div>
-            <h1 className="text-2xl font-bold text-foreground mb-3">Failed to Load Data</h1>
-            <p className="text-muted-foreground mb-6">{error}</p>
+            <h1 className="font-display-bold text-2xl text-primary mb-3">Failed to Load Data</h1>
+            <p className="text-secondary mb-6">{error}</p>
             <button
               onClick={() => window.location.reload()}
-              className="px-6 py-3 bg-accent text-accent-foreground rounded-xl font-medium hover:opacity-90 transition-opacity"
+              className="px-6 py-3 bg-[var(--color-accent-primary)] text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
             >
               Retry
             </button>
@@ -156,25 +158,25 @@ export default function RaceTyresPage() {
 
   if (notFoundError || !race) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[var(--color-bg-main)]">
         <main className="flex-1 pt-16">
           <div className="max-w-2xl mx-auto px-6 py-20 text-center">
-            <div className="p-4 bg-muted/50 rounded-2xl w-fit mx-auto mb-6">
-              <Info className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+            <div className="p-4 glass rounded-2xl w-fit mx-auto mb-6 border border-[var(--color-border-hairline)]">
+              <Info className="w-10 h-10 text-secondary mx-auto mb-3" />
             </div>
-            <h1 className="text-2xl font-bold text-foreground mb-3">No Data Available</h1>
-            <p className="text-muted-foreground mb-6">
+            <h1 className="font-display-bold text-2xl text-primary mb-3">No Data Available</h1>
+            <p className="text-secondary mb-6">
               {notFoundError || "No tyre strategy data found for this race."}
             </p>
-            <p className="text-sm text-muted-foreground/70 mb-8">
+            <p className="text-sm text-secondary/70 mb-8">
               The race may not have occurred yet or data is not available.
             </p>
-            <a
+            <Link
               href="/races"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-background border border-border/50 rounded-xl font-medium text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 glass rounded-xl font-medium text-secondary border border-[var(--color-border-hairline)] hover:border-[var(--color-accent-primary)]/50 hover:bg-[var(--color-accent-primary)]/10 transition-all"
             >
               ← Back to Races
-            </a>
+            </Link>
           </div>
         </main>
         <Footer />
@@ -196,25 +198,26 @@ export default function RaceTyresPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[var(--color-bg-main)]">
       <main className="flex-1 pt-16">
-        <Section paddingY="xl" background="gradient">
+        <Section paddingY="xl" className="relative">
+          <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-accent-primary)]/10 via-transparent to-transparent" />
           <Container size="2xl">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
               <div>
-                <p className="text-sm font-medium text-accent uppercase tracking-wider mb-2">
+                <p className="text-micro font-semibold uppercase tracking-wider text-[var(--color-accent-primary)] mb-2">
                   {race.year} {race.name}
                 </p>
-                <h1 className="text-display-md font-heading font-black tracking-tight text-foreground mb-4">
+                <h1 className="font-display-bold text-display-xl md:text-display-2xl text-primary mb-4">
                   Tyre Strategy
                 </h1>
-                <p className="text-lg text-muted-foreground max-w-2xl">
+                <p className="text-body-lg text-secondary max-w-2xl">
                   Detailed tyre strategy for every driver. Compound choices, stint lengths, and pit windows.
                 </p>
               </div>
               <Link
                 href={`/races/${race.meetingKey}-${race.sessionKey}`}
-                className="px-6 py-3 bg-background border border-border/50 rounded-xl font-medium text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all"
+                className="glass-link px-6 py-3 rounded-xl font-medium text-body-sm transition-all"
               >
                 ← Back to Race
               </Link>
@@ -222,29 +225,30 @@ export default function RaceTyresPage() {
           </Container>
         </Section>
 
-        <Section paddingY="xl" background="default">
+        <Section paddingY="xl">
           <Container size="2xl">
             {stints.length === 0 ? (
-              <div className="text-center py-20 text-muted-foreground">
-                <p>Tyre strategy data not available for this race.</p>
-              </div>
+              <EmptyState
+                illustration={<svg className="w-12 h-12 text-muted/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9v2m6 0v2" /></svg>}
+                title="No Tyre Data"
+                message="Tyre strategy data not available for this race."
+                size="lg"
+              />
             ) : (
-              <div className="space-y-8">
+              <div className="space-y-6">
                 {Array.from(stintsByDriver.entries())
                   .sort((a, b) => a[0] - b[0])
                   .map(([driverNumber, driverStints]) => {
                     const totalLaps = driverStints.reduce((sum, s) => sum + (s.lap_end - s.lap_start + 1), 0);
                     return (
-                      <div key={driverNumber} className="bg-surface rounded-2xl border border-border/50 p-6">
-                        <div className="flex items-center gap-4 mb-4 pb-4 border-b border-border/30">
-                          <div className="w-12 h-12 rounded-xl bg-accent/20 flex items-center justify-center">
-                            <span className="font-heading font-bold text-accent text-xl">{driverNumber}</span>
+                      <GlassCard key={driverNumber} className="p-6" hover strong>
+                        <div className="flex items-center gap-4 mb-4 pb-4 border-b border-[var(--color-border-hairline)]">
+                          <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(245,34,50,0.1)" }}>
+                            <span className="font-display-bold text-xl text-[var(--color-accent-primary)]">{driverNumber}</span>
                           </div>
                           <div>
-                            <h3 className="text-lg font-bold text-foreground">Driver #{driverNumber}</h3>
-                            <p className="text-sm text-muted-foreground">
-                              {driverStints.length} stint{driverStints.length !== 1 ? "s" : ""} • {totalLaps} laps
-                            </p>
+                            <h3 className="font-display-bold text-heading-lg text-primary">Driver #{driverNumber}</h3>
+                            <p className="text-body-sm text-secondary">{driverStints.length} stint{driverStints.length !== 1 ? "s" : ""} • {totalLaps} laps</p>
                           </div>
                         </div>
                         <div className="space-y-3">
@@ -252,9 +256,9 @@ export default function RaceTyresPage() {
                             const laps = stint.lap_end - stint.lap_start + 1;
                             const compoundColor = getCompoundColor(stint.compound);
                             return (
-                              <div key={stint.stint_number} className="flex items-center gap-4 p-4 bg-background rounded-xl">
+                              <div key={stint.stint_number} className="flex items-center gap-4 p-4 glass rounded-xl">
                                 <div className="flex-shrink-0 w-12 text-center">
-                                  <span className="text-xs font-bold text-muted-foreground">Stint {stint.stint_number}</span>
+                                  <span className="text-micro font-bold text-secondary">Stint {stint.stint_number}</span>
                                 </div>
                                 <div className="flex-1 flex items-center gap-4">
                                   <div className="flex items-center gap-3">
@@ -265,20 +269,20 @@ export default function RaceTyresPage() {
                                       {stint.compound}
                                     </div>
                                     <div>
-                                      <p className="font-medium text-foreground">{stint.compound} Compound</p>
-                                      <p className="text-sm text-muted-foreground">Laps {stint.lap_start}–{stint.lap_end}</p>
+                                      <p className="font-medium text-primary">{stint.compound} Compound</p>
+                                      <p className="text-body-sm text-secondary">Laps {stint.lap_start}–{stint.lap_end}</p>
                                     </div>
                                   </div>
-                                  <div className="flex items-center gap-6 ml-auto text-sm">
+                                  <div className="flex items-center gap-6 ml-auto text-body-sm">
                                     <div className="text-center">
-                                      <p className="font-mono font-bold text-foreground">{laps}</p>
-                                      <p className="text-muted-foreground">Laps</p>
+                                      <p className="font-display-bold text-heading-md text-primary tabular-nums">{laps}</p>
+                                      <p className="text-micro text-secondary">Laps</p>
                                     </div>
                                     <div className="text-center">
-                                      <p className="font-mono font-bold text-foreground">
+                                      <p className="font-display-bold text-heading-md text-primary tabular-nums">
                                         {stint.tyre_age_at_start}
                                       </p>
-                                      <p className="text-muted-foreground">Start Age</p>
+                                      <p className="text-micro text-secondary">Start Age</p>
                                     </div>
                                   </div>
                                 </div>
@@ -286,7 +290,7 @@ export default function RaceTyresPage() {
                             );
                           })}
                         </div>
-                      </div>
+                      </GlassCard>
                     );
                   })}
               </div>

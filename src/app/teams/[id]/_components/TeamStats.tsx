@@ -3,7 +3,10 @@
 import { useRef, useEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Counter } from "@/components/animations/Counter";
+import { Counter, CounterGroup } from "@/components/animations/Counter";
+import { GlassCard } from "@/components/ui";
+import { Container } from "@/components/ui/Container";
+import { SplitText } from "@/components/animations/SplitText";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -68,17 +71,19 @@ export function TeamStats({ team, seasonStats }: TeamStatsProps) {
     if (!section) return;
 
     const ctx = gsap.context(() => {
-      gsap.from(section.querySelectorAll(".stat-card"), {
-        opacity: 0,
-        y: 40,
-        duration: 0.8,
-        ease: "power3.out",
-        stagger: 0.1,
-        scrollTrigger: {
-          trigger: section,
-          start: "top 80%",
-          once: true,
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top 80%",
+        onEnter: () => {
+          gsap.from(".stat-card", {
+            opacity: 0,
+            y: 40,
+            duration: 0.8,
+            ease: "power3.out",
+            stagger: 0.1,
+          });
         },
+        once: true,
       });
     }, section);
 
@@ -107,28 +112,23 @@ export function TeamStats({ team, seasonStats }: TeamStatsProps) {
     : [];
 
   return (
-    <section ref={sectionRef} className="py-20 bg-surface">
-      <div className="max-w-7xl mx-auto px-4">
+    <section ref={sectionRef} className="py-20 bg-obsidian-900/50">
+      <Container size="2xl">
         <div className="text-center max-w-2xl mx-auto mb-16">
-          <h2 className="text-display-md font-heading font-bold tracking-tight text-foreground mb-4">
-            Team Statistics
-          </h2>
-          <p className="text-lg text-muted-foreground">
+          <SplitText text="TEAM STATISTICS" as="h2" className="font-display-bold text-display-md text-primary mb-4" split="words" stagger={0.08} />
+          <p className="text-body-lg text-secondary">
             All-time records and {seasonStats ? `2024 season` : "current season"} performance
           </p>
         </div>
 
         {/* All-Time Stats */}
         <div className="mb-16">
-          <h3 className="text-xl font-heading font-semibold text-foreground mb-8 flex items-center gap-3">
-            <span
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold"
-              style={{ background: team.colour, color: "#000" } as React.CSSProperties}
-            >
-              ∞
-            </span>
-            All-Time Records
-          </h3>
+          <div className="flex items-center gap-3 mb-8">
+            <div className="w-8 h-8 rounded-lg glass flex items-center justify-center text-sm font-bold" style={{ background: `linear-gradient(135deg, ${team.colour}, ${team.secondaryColour || team.colour})` }}>
+              <span className="text-primary">∞</span>
+            </div>
+            <h3 className="font-display-bold text-heading-lg text-primary">All-Time Records</h3>
+          </div>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {allTimeStats.map((stat, index) => (
               <StatCard
@@ -136,7 +136,6 @@ export function TeamStats({ team, seasonStats }: TeamStatsProps) {
                 label={stat.label}
                 value={stat.value}
                 suffix={stat.suffix}
-                colour={team.colour}
                 index={index}
               />
             ))}
@@ -146,15 +145,12 @@ export function TeamStats({ team, seasonStats }: TeamStatsProps) {
         {/* Season Stats */}
         {seasonStats && (
           <div>
-            <h3 className="text-xl font-heading font-semibold text-foreground mb-8 flex items-center gap-3">
-              <span
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold"
-                style={{ background: team.secondaryColour || team.colour, color: "#000" } as React.CSSProperties}
-              >
-                24
-              </span>
-              2024 Season
-            </h3>
+            <div className="flex items-center gap-3 mb-8">
+              <div className="w-8 h-8 rounded-lg glass flex items-center justify-center text-sm font-bold" style={{ background: `linear-gradient(135deg, ${team.secondaryColour || team.colour}, ${team.colour})` }}>
+                <span className="text-primary">24</span>
+              </div>
+              <h3 className="font-display-bold text-heading-lg text-primary">2024 Season</h3>
+            </div>
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
               {seasonStatsData.map((stat, index) => (
                 <StatCard
@@ -162,7 +158,6 @@ export function TeamStats({ team, seasonStats }: TeamStatsProps) {
                   label={stat.label}
                   value={stat.value}
                   suffix={stat.suffix}
-                  colour={team.secondaryColour || team.colour}
                   index={index}
                   isSeason
                 />
@@ -170,7 +165,7 @@ export function TeamStats({ team, seasonStats }: TeamStatsProps) {
             </div>
           </div>
         )}
-      </div>
+      </Container>
     </section>
   );
 }
@@ -179,44 +174,34 @@ function StatCard({
   label,
   value,
   suffix,
-  colour,
   index,
   isSeason = false,
 }: {
   label: string;
   value: number;
   suffix: string;
-  colour: string;
   index: number;
   isSeason?: boolean;
 }) {
   return (
-    <div
-      className="stat-card relative p-6 rounded-2xl bg-background border border-border/50 transition-all duration-300 hover:border-border hover:shadow-xl"
-      style={{
-        "--stat-color": colour,
-        transitionDelay: `${index * 0.05}s`,
-      } as React.CSSProperties}
+    <GlassCard
+      className="stat-card relative p-6 text-center"
+      padding="none"
+      hover
+      style={{ transitionDelay: `${index * 0.05}s` } as React.CSSProperties}
     >
-      {/* Top accent line */}
-      <div
-        className="absolute top-0 left-0 right-0 h-0.5"
-        style={{ background: `linear-gradient(90deg, var(--stat-color), transparent)` } as React.CSSProperties}
-      />
+      <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-accent-primary/50 to-transparent" />
 
-      <div className="text-center">
-        <div className="mb-2">
-          <Counter
-            value={value}
-            duration={2}
-            suffix={suffix}
-            valueClassName="text-4xl md:text-5xl font-heading font-black tracking-tight"
-            style={{ color: colour } as React.CSSProperties}
-          />
-        </div>
-        <div className="text-sm text-muted-foreground uppercase tracking-wider">{label}</div>
+      <div className="mb-2">
+        <Counter
+          value={value}
+          duration={2}
+          suffix={suffix}
+          valueClassName="font-display-bold text-display-md text-primary tabular-nums"
+        />
       </div>
-    </div>
+      <div className="text-micro text-secondary uppercase tracking-wider">{label}</div>
+    </GlassCard>
   );
 }
 

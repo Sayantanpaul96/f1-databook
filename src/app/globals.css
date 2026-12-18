@@ -1,59 +1,103 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   F1 DATABOOK — DESIGN TOKENS
+   F1 DATABOOK — DESIGN TOKENS (Crimson/Obsidian Glassmorphic System)
    ========================================================================== */
 
 @theme {
-  /* --- Colour: Core Neutrals --- */
-  --color-black: #0A0A0A;
-  --color-charcoal: #141414;
-  --color-graphite: #1E1E1E;
-  --color-off-white: #F5F5F0;
-  --color-muted-grey: #8A8A8A;
-  --color-border: #2A2A2A;
+  /* --- Colour: Core Obsidian Neutrals --- */
+  --color-obsidian-950: #09090C;
+  --color-obsidian-900: #111116;
+  --color-obsidian-800: #19191F;
+  --color-obsidian-700: #21151A;
+  --color-obsidian-600: #2A1F22;
+  --color-obsidian-500: #3D3135;
+  --color-obsidian-400: #5A4A4E;
+  --color-obsidian-300: #847377;
+  --color-obsidian-200: #B8A8AA;
+  --color-obsidian-100: #E8DDDD;
+  --color-obsidian-50: #F7F3F2;
 
-  /* --- Colour: Accent Red --- */
-  --color-red-primary: #E10600;
-  --color-red-muted: #B30500;
-  --color-red-subtle: #3D0A0A;
+  /* --- Colour: Crimson Accent System --- */
+  --color-crimson-500: #F52232;
+  --color-crimson-600: #E01C2C;
+  --color-crimson-700: #CC1928;
+  --color-crimson-800: #8F1021;
+  --color-crimson-900: #5C0A16;
+  --color-crimson-400: #FF6330;
+  --color-crimson-300: #FF8B70;
+  --color-crimson-200: #FFB8A8;
+  --color-crimson-100: #FFE0DD;
+  --color-crimson-50: #FFF0EE;
 
-  /* --- Colour: Team Accents (contextual) --- */
+  /* --- Colour: Team Accents (Contextual) --- */
   --color-mercedes: #00D2BE;
+  --color-mercedes-glow: rgba(0, 210, 190, 0.35);
   --color-red-bull: #1E41FF;
+  --color-red-bull-glow: rgba(30, 65, 255, 0.35);
   --color-ferrari: #DC0000;
+  --color-ferrari-glow: rgba(220, 0, 0, 0.35);
   --color-mclaren: #FF8700;
+  --color-mclaren-glow: rgba(255, 135, 0, 0.35);
   --color-aston-martin: #006F62;
+  --color-aston-martin-glow: rgba(0, 111, 98, 0.35);
   --color-alpine: #0090FF;
+  --color-alpine-glow: rgba(0, 144, 255, 0.35);
   --color-williams: #005AFF;
+  --color-williams-glow: rgba(0, 90, 255, 0.35);
   --color-rb: #6692FF;
+  --color-rb-glow: rgba(102, 146, 255, 0.35);
   --color-sauber: #00E701;
+  --color-sauber-glow: rgba(0, 231, 1, 0.35);
   --color-haas: #B6BABD;
+  --color-haas-glow: rgba(182, 186, 189, 0.35);
 
-  /* --- Colour: Semantic --- */
-  --color-background: var(--color-black);
-  --color-surface: var(--color-charcoal);
-  --color-surface-elevated: var(--color-graphite);
-  --color-text-primary: var(--color-off-white);
-  --color-text-secondary: var(--color-muted-grey);
-  --color-text-inverse: var(--color-black);
-  --color-accent: var(--color-red-primary);
-  --color-accent-hover: var(--color-red-muted);
-  --color-accent-subtle: var(--color-red-subtle);
-  --color-border-default: var(--color-border);
+  /* --- Colour: Semantic System --- */
+  --color-bg-main: var(--color-obsidian-950);
+  --color-bg-secondary: var(--color-obsidian-900);
+  --color-surface-base: var(--color-obsidian-800);
+  --color-surface-elevated: var(--color-obsidian-700);
+  --color-surface-glass: rgba(25, 25, 31, 0.62);
+  --color-surface-glass-strong: rgba(25, 25, 31, 0.78);
+  --color-text-primary: var(--color-obsidian-50);
+  --color-text-secondary: var(--color-obsidian-300);
+  --color-text-muted: var(--color-obsidian-400);
+  --color-text-inverse: var(--color-obsidian-950);
+  --color-accent-primary: var(--color-crimson-500);
+  --color-accent-deep: var(--color-crimson-800);
+  --color-accent-secondary: var(--color-crimson-400);
+  --color-accent-subtle: rgba(245, 34, 50, 0.12);
+  --color-accent-glow: rgba(245, 34, 50, 0.25);
+  --color-border-hairline: rgba(255, 255, 255, 0.08);
+  --color-border-hairline-strong: rgba(53, 37, 43, 0.8);
+  --color-border-default: var(--color-obsidian-500);
+  --color-border-subtle: rgba(255, 255, 255, 0.04);
+
+  /* --- Colour: Status --- */
+  --color-success: #10B981;
+  --color-success-glow: rgba(16, 185, 129, 0.25);
+  --color-warning: #F59E0B;
+  --color-warning-glow: rgba(245, 158, 11, 0.25);
+  --color-error: #EF4444;
+  --color-error-glow: rgba(239, 68, 68, 0.25);
+  --color-info: #3B82F6;
+  --color-info-glow: rgba(59, 130, 246, 0.25);
 
   /* --- Typography: Font Families --- */
-  --font-display: "Anton", "Bebas Neue", sans-serif;
-  --font-body: "Inter", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", monospace;
+  --font-display: "Oswald", "Anton", "Bebas Neue", sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "Space Grotesk", "IBM Plex Mono", monospace;
+  --font-mono-tabular: "Space Grotesk", "IBM Plex Mono", monospace;
 
   /* --- Typography: Scale (clamp fluid) --- */
-  --text-display-xl: clamp(4rem, 12vw, 14rem);
-  --text-display-lg: clamp(3rem, 8vw, 7rem);
-  --text-display-md: clamp(2rem, 5vw, 4rem);
-  --text-heading-xl: clamp(1.5rem, 3vw, 2.5rem);
-  --text-heading-lg: clamp(1.25rem, 2.5vw, 2rem);
-  --text-heading-md: 1.125rem;
+  --text-display-xl: clamp(4.5rem, 14vw, 16rem);
+  --text-display-lg: clamp(3.5rem, 10vw, 8rem);
+  --text-display-md: clamp(2.5rem, 6vw, 5rem);
+  --text-display-sm: clamp(1.75rem, 4vw, 3rem);
+  --text-heading-xl: clamp(1.75rem, 3.5vw, 2.75rem);
+  --text-heading-lg: clamp(1.5rem, 2.5vw, 2.25rem);
+  --text-heading-md: 1.25rem;
+  --text-heading-sm: 1rem;
   --text-body-lg: 1.125rem;
   --text-body: 1rem;
   --text-body-sm: 0.875rem;
@@ -61,11 +105,11 @@
   --text-micro: 0.625rem;
 
   /* --- Typography: Line Heights --- */
-  --leading-tight: 0.95;
+  --leading-tight: 0.9;
   --leading-snug: 1.0;
   --leading-normal: 1.15;
-  --leading-relaxed: 1.2;
-  --leading-body: 1.6;
+  --leading-relaxed: 1.25;
+  --leading-body: 1.65;
   --leading-meta: 1.4;
 
   /* --- Typography: Weights --- */
@@ -74,6 +118,7 @@
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
+  --font-weight-black: 900;
 
   /* --- Spacing Scale (base 4px) --- */
   --space-1: 0.25rem;
@@ -100,45 +145,64 @@
 
   /* --- Border Radius --- */
   --radius-none: 0;
-  --radius-sm: 0.25rem;
+  --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
-  --radius-lg: 1rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
   --radius-full: 9999px;
+
+  /* --- Glass System --- */
+  --glass-blur: blur(20px);
+  --glass-blur-strong: blur(40px);
+  --glass-saturate: saturate(160%);
+  --glass-saturate-strong: saturate(180%);
+  --glass-bg: var(--color-surface-glass);
+  --glass-bg-strong: var(--color-surface-glass-strong);
+  --glass-border: 1px solid var(--color-border-hairline);
+  --glass-border-strong: 1px solid var(--color-border-hairline-strong);
+  --glass-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--color-border-hairline);
+  --glass-shadow-hover: 0 8px 40px -8px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--color-border-hairline-strong), 0 0 32px -8px var(--team-glow, var(--color-accent-glow));
 
   /* --- Motion: Durations --- */
   --duration-instant: 0ms;
-  --duration-fast: 150ms;
-  --duration-base: 300ms;
-  --duration-slow: 500ms;
-  --duration-slower: 800ms;
-  --duration-cinematic: 1200ms;
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 350ms;
+  --duration-slower: 500ms;
+  --duration-cinematic: 1000ms;
+  --duration-hero: 1400ms;
 
-  /* --- Motion: Easings --- */
+  /* --- Motion: Easings (Apple-style spring curves) --- */
   --ease-linear: linear;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.87, 0, 0.13, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring-gentle: cubic-bezier(0.25, 1.2, 0.5, 1);
   --ease-sharp: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-overshoot: cubic-bezier(0.175, 0.885, 0.32, 1.275);
 
   /* --- Shadows --- */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.3);
-  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.4);
-  --shadow-glow: 0 0 40px -10px rgb(225 6 0 / 0.4);
-  --shadow-glow-team: 0 0 40px -10px var(--team-colour, rgb(225 6 0 / 0.4));
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 8px -2px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 12px 24px -6px rgba(0, 0, 0, 0.5), 0 4px 8px -4px rgba(0, 0, 0, 0.3);
+  --shadow-xl: 0 24px 48px -12px rgba(0, 0, 0, 0.6), 0 8px 16px -8px rgba(0, 0, 0, 0.4);
+  --shadow-glow: 0 0 48px -12px var(--color-accent-glow);
+  --shadow-glow-team: 0 0 48px -12px var(--team-glow, var(--color-accent-glow));
+  --shadow-inner-glass: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 -1px 0 rgba(0, 0, 0, 0.2);
 
   /* --- Z-Index Scale --- */
   --z-base: 0;
   --z-dropdown: 100;
   --z-sticky: 200;
   --z-fixed: 300;
-  --z-modal-backdrop: 400;
-  --z-modal: 500;
-  --z-popover: 600;
-  --z-tooltip: 700;
-  --z-toast: 800;
+  --z-header: 1000;
+  --z-modal-backdrop: 1100;
+  --z-modal: 1200;
+  --z-popover: 1300;
+  --z-tooltip: 1400;
+  --z-toast: 1500;
 }
 
 /* ==========================================================================
@@ -162,15 +226,16 @@ html {
 }
 
 body {
-  background-color: var(--color-background);
+  background-color: var(--color-bg-main);
   color: var(--color-text-primary);
-  font-family: var(--font-body);
+  font-family: var(--font-sans);
   font-size: var(--text-body);
   line-height: var(--leading-body);
   font-weight: var(--font-weight-normal);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  min-height: 100vh;
 }
 
 /* ==========================================================================
@@ -180,56 +245,86 @@ body {
 .font-display {
   font-family: var(--font-display);
   font-weight: var(--font-weight-normal);
+  letter-spacing: -0.02em;
 }
 
-.font-body {
-  font-family: var(--font-body);
+.font-display-bold {
+  font-family: var(--font-display);
+  /* font-weight: var(--font-weight-bold); */
+  letter-spacing: -0.03em;
+}
+
+.font-display-black {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-black);
+  letter-spacing: -0.04em;
+}
+
+.font-sans {
+  font-family: var(--font-sans);
 }
 
 .font-mono {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono-tabular);
+  font-variant-numeric: tabular-nums slashed-zero;
 }
 
 .text-display-xl { font-size: var(--text-display-xl); line-height: var(--leading-tight); }
 .text-display-lg { font-size: var(--text-display-lg); line-height: var(--leading-tight); }
 .text-display-md { font-size: var(--text-display-md); line-height: var(--leading-snug); }
+.text-display-sm { font-size: var(--text-display-sm); line-height: var(--leading-snug); }
 .text-heading-xl { font-size: var(--text-heading-xl); line-height: var(--leading-normal); }
 .text-heading-lg { font-size: var(--text-heading-lg); line-height: var(--leading-normal); }
 .text-heading-md { font-size: var(--text-heading-md); line-height: var(--leading-relaxed); }
+.text-heading-sm { font-size: var(--text-heading-sm); line-height: var(--leading-relaxed); }
 .text-body-lg { font-size: var(--text-body-lg); line-height: var(--leading-body); }
 .text-body { font-size: var(--text-body); line-height: var(--leading-body); }
 .text-body-sm { font-size: var(--text-body-sm); line-height: var(--leading-meta); }
-.text-label { font-size: var(--text-label); line-height: var(--leading-meta); font-weight: var(--font-weight-medium); text-transform: uppercase; letter-spacing: 0.1em; }
+.text-label { font-size: var(--text-label); line-height: var(--leading-meta); font-weight: var(--font-weight-medium); text-transform: uppercase; letter-spacing: 0.08em; }
 .text-micro { font-size: var(--text-micro); line-height: var(--leading-meta); }
 
 /* ==========================================================================
    COLOUR UTILITIES
    ========================================================================== */
 
-.bg-background { background-color: var(--color-background); }
-.bg-surface { background-color: var(--color-surface); }
+.bg-main { background-color: var(--color-bg-main); }
+.bg-secondary { background-color: var(--color-bg-secondary); }
+.bg-surface-base { background-color: var(--color-surface-base); }
 .bg-surface-elevated { background-color: var(--color-surface-elevated); }
-.bg-accent { background-color: var(--color-accent); }
+.bg-glass { background-color: var(--color-surface-glass); }
+.bg-glass-strong { background-color: var(--color-surface-glass-strong); }
+.bg-accent-primary { background-color: var(--color-accent-primary); }
+.bg-accent-deep { background-color: var(--color-accent-deep); }
 .bg-accent-subtle { background-color: var(--color-accent-subtle); }
 
 .text-primary { color: var(--color-text-primary); }
 .text-secondary { color: var(--color-text-secondary); }
-.text-accent { color: var(--color-accent); }
+.text-muted { color: var(--color-text-muted); }
+.text-accent { color: var(--color-accent-primary); }
+.text-accent-secondary { color: var(--color-accent-secondary); }
 .text-inverse { color: var(--color-text-inverse); }
 
+.border-hairline { border-color: var(--color-border-hairline); }
+.border-hairline-strong { border-color: var(--color-border-hairline-strong); }
 .border-default { border-color: var(--color-border-default); }
+.border-subtle { border-color: var(--color-border-subtle); }
 
 /* Team colour utilities (applied via inline style or class) */
-.team-mercedes { --team-colour: var(--color-mercedes); }
-.team-red-bull { --team-colour: var(--color-red-bull); }
-.team-ferrari { --team-colour: var(--color-ferrari); }
-.team-mclaren { --team-colour: var(--color-mclaren); }
-.team-aston-martin { --team-colour: var(--color-aston-martin); }
-.team-alpine { --team-colour: var(--color-alpine); }
-.team-williams { --team-colour: var(--color-williams); }
-.team-rb { --team-colour: var(--color-rb); }
-.team-sauber { --team-colour: var(--color-sauber); }
-.team-haas { --team-colour: var(--color-haas); }
+.team-mercedes { --team-accent: var(--color-mercedes); --team-glow: var(--color-mercedes-glow); }
+.team-red-bull { --team-accent: var(--color-red-bull); --team-glow: var(--color-red-bull-glow); }
+.team-ferrari { --team-accent: var(--color-ferrari); --team-glow: var(--color-ferrari-glow); }
+.team-mclaren { --team-accent: var(--color-mclaren); --team-glow: var(--color-mclaren-glow); }
+.team-aston-martin { --team-accent: var(--color-aston-martin); --team-glow: var(--color-aston-martin-glow); }
+.team-alpine { --team-accent: var(--color-alpine); --team-glow: var(--color-alpine-glow); }
+.team-williams { --team-accent: var(--color-williams); --team-glow: var(--color-williams-glow); }
+.team-rb { --team-accent: var(--color-rb); --team-glow: var(--color-rb-glow); }
+.team-sauber { --team-accent: var(--color-sauber); --team-glow: var(--color-sauber-glow); }
+.team-haas { --team-accent: var(--color-haas); --team-glow: var(--color-haas-glow); }
 
 /* ==========================================================================
    LAYOUT UTILITIES
@@ -241,6 +336,242 @@ body {
 .container-xl { max-width: var(--container-xl); margin-inline: auto; padding-inline: var(--space-6); }
 .container-2xl { max-width: var(--container-2xl); margin-inline: auto; padding-inline: var(--space-6); }
 .container-full { width: var(--container-full); padding-inline: var(--space-6); }
+
+/* ==========================================================================
+   GLASS PRIMITIVE UTILITIES (Regular CSS Classes)
+   ========================================================================== */
+
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  -webkit-backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-strong {
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur-strong) var(--glass-saturate-strong);
+  -webkit-backdrop-filter: var(--glass-blur-strong) var(--glass-saturate-strong);
+  border: var(--glass-border-strong);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-hover:hover {
+  box-shadow: var(--glass-shadow-hover);
+  border-color: var(--color-border-hairline-strong);
+}
+
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  -webkit-backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: 1.5rem;
+}
+
+.glass-card-hover {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  -webkit-backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: 1.5rem;
+  transition: all var(--duration-base) var(--ease-out);
+}
+
+.glass-card-hover:hover {
+  box-shadow: var(--glass-shadow-hover);
+  border-color: var(--color-border-hairline-strong);
+}
+
+/* Glass button base */
+.glass-btn {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  -webkit-backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: all var(--duration-fast) var(--ease-out);
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.75rem;
+}
+
+.glass-btn-primary {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  -webkit-backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: all var(--duration-fast) var(--ease-out);
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.75rem;
+  background-color: rgba(245, 34, 50, 0.2);
+  color: var(--color-accent-primary);
+  border-color: rgba(245, 34, 50, 0.3);
+}
+
+.glass-btn-primary:hover {
+  background-color: rgba(245, 34, 50, 0.3);
+  border-color: rgba(245, 34, 50, 0.5);
+  box-shadow: var(--shadow-glow);
+}
+
+.glass-btn-secondary {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  -webkit-backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: all var(--duration-fast) var(--ease-out);
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.75rem;
+  color: var(--color-text-primary);
+  border-color: var(--color-border-hairline);
+}
+
+.glass-btn-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: var(--color-border-hairline-strong);
+}
+
+.glass-btn-ghost {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  -webkit-backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: all var(--duration-fast) var(--ease-out);
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.glass-btn-ghost:hover {
+  color: var(--color-text-primary);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Glass badge */
+.glass-badge {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  -webkit-backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  display: inline-flex;
+  align-items: center;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: var(--text-micro);
+}
+
+.glass-badge-accent {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  -webkit-backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  display: inline-flex;
+  align-items: center;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: var(--text-micro);
+  background-color: var(--color-accent-subtle);
+  color: var(--color-accent-primary);
+  border-color: rgba(245, 34, 50, 0.3);
+}
+
+.glass-badge-team {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  -webkit-backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  display: inline-flex;
+  align-items: center;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: var(--text-micro);
+  background-color: rgba(var(--team-accent), 0.15);
+  color: var(--team-accent);
+  border-color: rgba(var(--team-accent), 0.3);
+}
+
+/* Glass tabs */
+.glass-tabs {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  -webkit-backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: 1rem;
+  padding: 0.25rem;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.glass-tab {
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-size: var(--text-label);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  transition: all var(--duration-fast) var(--ease-out);
+}
+
+.glass-tab-active {
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-size: var(--text-label);
+  font-weight: 500;
+  background-color: var(--color-accent-primary);
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-md);
+}
+
+.glass-tab-inactive:hover {
+  color: var(--color-text-primary);
+  background-color: rgba(255, 255, 255, 0.05);
+}
 
 /* ==========================================================================
    ANIMATION UTILITIES
@@ -259,13 +590,13 @@ body {
 
 /* Focus visible for accessibility */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-accent-primary);
   outline-offset: 2px;
 }
 
 /* Selection styles */
 ::selection {
-  background-color: var(--color-accent);
+  background-color: var(--color-accent-primary);
   color: var(--color-text-inverse);
 }
 
@@ -275,7 +606,7 @@ body {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-border) transparent;
+  scrollbar-color: var(--color-border-default) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -288,43 +619,68 @@ body {
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: var(--color-border);
+  background-color: var(--color-border-default);
   border-radius: var(--radius-full);
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background-color: var(--color-muted-grey);
+  background-color: var(--color-obsidian-400);
 }
 
 /* ==========================================================================
    UTILITY: GRADIENTS
    ========================================================================== */
 
-.gradient-radial {
-  background: radial-gradient(ellipse at center, var(--color-surface) 0%, var(--color-background) 70%);
+.gradient-radial-obsidian {
+  background: radial-gradient(ellipse at center, var(--color-surface-base) 0%, var(--color-bg-main) 70%);
 }
 
-.gradient-conic {
-  background: conic-gradient(from 0deg, var(--color-accent), var(--color-red-muted), var(--color-accent));
+.gradient-radial-crimson {
+  background: radial-gradient(ellipse at center, var(--color-accent-primary) 0%, transparent 70%);
 }
 
-.gradient-team {
-  background: radial-gradient(ellipse at center, var(--team-colour, var(--color-accent)) 0%, transparent 70%);
+.gradient-radial-team {
+  background: radial-gradient(ellipse at center, var(--team-accent, var(--color-accent-primary)) 0%, transparent 70%);
+}
+
+.gradient-conic-crimson {
+  background: conic-gradient(from 0deg, var(--color-accent-primary), var(--color-accent-deep), var(--color-accent-secondary), var(--color-accent-primary));
+}
+
+.gradient-mesh-header {
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 0%, rgba(245, 34, 50, 0.15) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(245, 34, 50, 0.1) 0%, transparent 50%),
+    var(--color-bg-main);
+}
+
+.gradient-mesh-team {
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 0%, var(--team-glow, var(--color-accent-glow)) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 100%, var(--team-glow, var(--color-accent-glow)) 0%, transparent 50%),
+    var(--color-bg-main);
 }
 
 /* ==========================================================================
-   UTILITY: TEXT GRADIENT
+   UTILITY: TEXT GRADIENTS
    ========================================================================== */
 
+.text-gradient-primary {
+  background: linear-gradient(135deg, var(--color-text-primary) 0%, var(--color-text-secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
 .text-gradient-accent {
-  background: linear-gradient(135deg, var(--color-off-white) 0%, var(--color-muted-grey) 100%);
+  background: linear-gradient(135deg, var(--color-accent-primary) 0%, var(--color-accent-secondary) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .text-gradient-team {
-  background: linear-gradient(135deg, var(--team-colour, var(--color-accent)) 0%, color-mix(in srgb, var(--team-colour, var(--color-accent)) 70%, transparent) 100%);
+  background: linear-gradient(135deg, var(--team-accent, var(--color-accent-primary)) 0%, color-mix(in srgb, var(--team-accent, var(--color-accent-primary)) 70%, transparent) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -346,11 +702,15 @@ body {
   clip-path: inset(0 0 0 0);
 }
 
+.clip-reveal-diagonal {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
 /* Slide down animation for expandable sections */
 @keyframes slide-down {
   from {
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translateY(-8px);
   }
   to {
     opacity: 1;
@@ -359,48 +719,203 @@ body {
 }
 
 .animate-slide-down {
-  animation: slide-down 0.3s ease-out forwards;
+  animation: slide-down var(--duration-base) var(--ease-out) forwards;
 }
 
-/* Season dropdown enter/exit transitions */
-@media (prefers-reduced-motion: no-preference) {
-  .season-dropdown {
-    transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+/* Fade in up for staggered entrances */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
   }
-
-  .season-dropdown:not(:defined),
-  .season-dropdown:popover-open {
-    @starting-style {
-      opacity: 0;
-      transform: translateY(-8px);
-    }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-/* Mobile menu symmetric enter/exit transitions */
-@media (prefers-reduced-motion: no-preference) {
-  .mobile-menu {
-    transition: opacity var(--duration-base) var(--ease-in-out), transform var(--duration-base) var(--ease-in-out);
-  }
+.animate-fade-in-up {
+  animation: fade-in-up var(--duration-slow) var(--ease-out) forwards;
+}
 
-  .mobile-menu:not(:defined) {
-    @starting-style {
-      opacity: 0;
-      transform: translateY(-10px);
-    }
+/* Shimmer for loading states */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
   }
 }
 
-/* State display (ErrorState, EmptyState, LoadingState) enter/exit transitions */
-@media (prefers-reduced-motion: no-preference) {
-  .state-display {
-    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
-  }
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-base) 0%,
+    var(--color-surface-elevated) 50%,
+    var(--color-surface-base) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s var(--ease-out) infinite;
+}
 
-  .state-display:not(:defined) {
-    @starting-style {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-  }
+/* ==========================================================================
+   UTILITY: SPECULAR HIGHLIGHT (Glass edge catch)
+   ========================================================================== */
+
+.specular::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    transparent 40%,
+    transparent 60%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.specular:hover::before {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   TRANSITION UTILITIES
+   ========================================================================== */
+
+.transition-fast {
+  transition: all var(--duration-fast) var(--ease-out);
+}
+
+.transition-base {
+  transition: all var(--duration-base) var(--ease-out);
+}
+
+.transition-slow {
+  transition: all var(--duration-slow) var(--ease-out);
+}
+
+.transition-spring {
+  transition: all var(--duration-slower) var(--ease-spring-gentle);
+}
+
+/* ==========================================================================
+   STATE DISPLAY UTILITIES (Glass variants)
+   ========================================================================== */
+
+.state-display {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  -webkit-backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: 1.5rem;
+  padding: 2rem;
+  text-align: center;
+  transition: all var(--duration-base) var(--ease-out);
+}
+
+.state-display-enter {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  -webkit-backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: 1.5rem;
+  padding: 2rem;
+  text-align: center;
+  transition: all var(--duration-base) var(--ease-out);
+  animation: fade-in-up var(--duration-base) var(--ease-out) forwards;
+}
+
+.state-display-exit {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  -webkit-backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: 1.5rem;
+  padding: 2rem;
+  text-align: center;
+  transition: all var(--duration-base) var(--ease-out);
+  animation: fade-in-up var(--duration-fast) var(--ease-in-out) reverse forwards;
+}
+
+/* ==========================================================================
+   GRID & STACK HELPERS
+   ========================================================================== */
+
+.grid-auto-fit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-6);
+}
+
+.grid-auto-fill {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-6);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.stack-sm > * + * { margin-top: var(--space-3); }
+.stack-md > * + * { margin-top: var(--space-5); }
+.stack-lg > * + * { margin-top: var(--space-8); }
+.stack-xl > * + * { margin-top: var(--space-12); }
+
+.inline-stack {
+  display: inline-flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   IMAGE REVEAL UTILITIES
+   ========================================================================== */
+
+.image-reveal {
+  overflow: hidden;
+}
+
+.image-reveal img {
+  transform: scale(1.1);
+  transition: transform var(--duration-cinematic) var(--ease-out-expo), opacity var(--duration-slow) var(--ease-out);
+}
+
+.image-reveal.loaded img {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* ==========================================================================
+   HERO BACKGROUND PATTERN
+   ========================================================================== */
+
+.hero-pattern {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(ellipse at 50% 50%, rgba(245, 34, 50, 0.08) 0%, transparent 60%),
+    radial-gradient(circle at 20% 80%, rgba(245, 34, 50, 0.04) 0%, transparent 40%),
+    radial-gradient(circle at 80% 20%, rgba(245, 34, 50, 0.04) 0%, transparent 40%);
+  pointer-events: none;
+}
+
+/* Team hero pattern */
+.team-hero-pattern {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(ellipse at 50% 50%, var(--team-glow, var(--color-accent-glow)) 0%, transparent 60%),
+    radial-gradient(circle at 20% 80%, var(--team-glow, var(--color-accent-glow)) 0%, transparent 40%),
+    radial-gradient(circle at 80% 20%, var(--team-glow, var(--color-accent-glow)) 0%, transparent 40%);
+  pointer-events: none;
 }

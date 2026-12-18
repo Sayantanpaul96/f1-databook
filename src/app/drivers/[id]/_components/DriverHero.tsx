@@ -3,10 +3,11 @@
 import { useRef, useEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { GlassCard, GlassBadge } from "@/components/ui";
 import { Flag } from "@/components/ui/Flag";
-import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import Image from "next/image";
+import { SplitText } from "@/components/animations/SplitText";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -62,7 +63,8 @@ interface Driver {
   headshotUrl?: string;
 }
 
-function getTeamColour(teamName?: string): string {
+function getTeamColour(teamName?: string, teamColour?: string): string {
+  if (teamColour) return teamColour;
   const teamColours: Record<string, string> = {
     "Mercedes": "#00D2BE",
     "Red Bull Racing": "#1E41FF",
@@ -85,36 +87,44 @@ interface DriverHeroProps {
 export function DriverHero({ driver }: DriverHeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const headshotRef = useRef<HTMLImageElement>(null);
-  const teamColour = getTeamColour(driver.teamName);
+  const nameRef = useRef<HTMLHeadingElement>(null);
+  const statsRef = useRef<HTMLDivElement>(null);
+  const teamColour = getTeamColour(driver.teamName, driver.teamColour);
 
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
 
     const ctx = gsap.context(() => {
-      gsap.from(section.querySelectorAll(".hero-element"), {
-        opacity: 0,
-        y: 40,
-        duration: 0.8,
-        ease: "power3.out",
-        stagger: 0.1,
-        scrollTrigger: {
-          trigger: section,
-          start: "top 80%",
-          once: true,
-        },
-      });
+      const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
 
-      gsap.from(section.querySelectorAll(".stat-value"), {
-        opacity: 0,
-        scale: 0.5,
-        duration: 0.6,
-        ease: "back.out(1.7)",
-        stagger: 0.05,
+      tl.to(section, {
+        clipPath: "inset(0 0% 0 0)",
+        duration: 1.5,
+        ease: "expo.out",
+      })
+        .fromTo(
+          nameRef.current,
+          { opacity: 0, y: 60, rotateX: -15 },
+          { opacity: 1, y: 0, rotateX: 0, duration: 1.2 },
+          "-=0.8"
+        )
+        .fromTo(
+          Array.from(statsRef.current?.children || []),
+          { opacity: 0, y: 30 },
+          { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: "expo.out" },
+          "-=0.4"
+        );
+
+      // Parallax background
+      gsap.to(section, {
+        backgroundPosition: "50% 100%",
+        ease: "none",
         scrollTrigger: {
           trigger: section,
-          start: "top 70%",
-          once: true,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 1,
         },
       });
     }, section);
@@ -122,142 +132,150 @@ export function DriverHero({ driver }: DriverHeroProps) {
     return () => ctx.revert();
   }, []);
 
+  const stats = [
+    { label: "Championships", value: driver.championships },
+    { label: "Race Wins", value: driver.wins },
+    { label: "Podium Finishes", value: driver.podiums },
+    { label: "Pole Positions", value: driver.poles },
+  ];
+
   return (
-    <section ref={sectionRef} className="relative min-h-[60vh] flex items-center">
-      {/* Background gradient */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background: `radial-gradient(ellipse at center, ${teamColour}15 0%, transparent 70%)`,
-        } as React.CSSProperties}
-      />
+    <section
+      ref={sectionRef}
+      className="relative min-h-[60vh] flex items-end overflow-hidden"
+      style={{
+        clipPath: "inset(0 100% 0 0)",
+        background: `
+          radial-gradient(ellipse 60% 40% at 20% 0%, ${teamColour}15 0%, transparent 60%),
+          radial-gradient(ellipse 50% 30% at 80% 100%, ${teamColour}10 0%, transparent 50%),
+          var(--color-bg-main)
+        `,
+      } as React.CSSProperties}
+      aria-labelledby="driver-hero-title"
+    >
+      <div className="absolute inset-0 z-0">
+        <div className="relative h-full w-full">
+          {driver.headshotUrl && (
+            <Image
+              src={driver.headshotUrl}
+              alt={`${driver.fullName} portrait`}
+              fill
+              className="object-cover opacity-5 pointer-events-none"
+              sizes="100vw"
+              priority
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950/90 via-obsidian-950/40 to-transparent" />
+        </div>
+      </div>
 
-      <div className="relative z-10 w-full">
-        <Container size="2xl">
-          <div className="grid lg:grid-cols-3 gap-8 lg:gap-12 items-center">
-            {/* Left: Driver info */}
-            <div className="lg:col-span-2 space-y-6">
-              {/* Driver code and number */}
-              <div className="hero-element flex items-center gap-4 flex-wrap">
-                <span
-                  className="px-4 py-2 text-sm font-semibold uppercase tracking-wider rounded"
-                  style={{ background: teamColour, color: "#000" } as React.CSSProperties}
-                >
+      <div className="relative z-10 w-full px-4 py-16 md:py-24">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid lg:grid-cols-3 gap-8 items-end">
+            {/* Driver Info */}
+            <div className="lg:col-span-2">
+              <div className="flex items-center gap-4 mb-6">
+                <GlassBadge variant="team" size="md" team="custom" teamAccent={teamColour}>
                   {driver.code}
-                </span>
-                <span
-                  className="px-4 py-2 text-sm font-black"
-                  style={{ background: teamColour, color: "#000" } as React.CSSProperties}
-                >
+                </GlassBadge>
+                <GlassBadge variant="accent" size="md">
                   #{driver.number}
-                </span>
-                <Flag code={driver.nationality} size="md" className="ml-2" />
+                </GlassBadge>
+                <Flag code={driver.nationality} size="md" />
               </div>
 
-              {/* Driver name */}
-              <div className="hero-element">
-                <h1 className="text-display-lg font-heading font-black tracking-tight text-foreground leading-[0.95]">
-                  {driver.firstName} <span className="text-primary">{driver.lastName}</span>
-                </h1>
-                <p className="text-lg text-muted-foreground mt-2">{driver.fullName}</p>
-              </div>
+              <h1
+                ref={nameRef}
+                id="driver-hero-title"
+                className="font-display-bold text-display-xl md:text-display-2xl text-primary mb-4"
+                style={{ opacity: 0, transform: "translateY(60px) rotateX(-15deg)" }}
+              >
+                {driver.firstName} <span style={{ color: teamColour }}>{driver.lastName}</span>
+              </h1>
 
-              {/* Current team */}
-              {driver.teamName && (
-                <div className="hero-element flex items-center gap-4 flex-wrap">
-                  <div
-                    className="flex items-center gap-3 px-4 py-2 rounded-xl"
-                    style={{ background: `${teamColour}20`, borderColor: `${teamColour}40` } as React.CSSProperties}
-                  >
-                    <div className="w-3 h-3 rounded-full" style={{ background: teamColour } as React.CSSProperties} />
-                    <span className="text-sm font-semibold" style={{ color: teamColour } as React.CSSProperties}>
-                      Current Team: {driver.teamName}
-                    </span>
+              <p className="text-body-lg md:text-heading-sm text-secondary max-w-2xl mb-8">
+                {driver.fullName}
+              </p>
+
+              {/* Key Stats */}
+              <div
+                ref={statsRef}
+                className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8 pt-8 border-t border-border-hairline"
+                style={{ opacity: 0, transform: "translateY(30px)" }}
+              >
+                {stats.map((stat) => (
+                  <div key={stat.label} className="text-center">
+                    <div className="font-display-bold text-display-md text-primary tabular-nums" style={{ color: teamColour }}>{stat.value}</div>
+                    <div className="text-micro text-secondary uppercase tracking-wider">{stat.label}</div>
                   </div>
-                </div>
-              )}
-
-              {/* Bio info */}
-              <div className="hero-element grid grid-cols-2 md:grid-cols-4 gap-4">
-                <BioItem label="Born" value={`${new Date(driver.dateOfBirth).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`} />
-                <BioItem label="Place of Birth" value={driver.placeOfBirth} />
-                <BioItem label="Debut Year" value={driver.debutYear.toString()} />
-                <BioItem label="Nationality" value={driver.nationality} />
+                ))}
               </div>
             </div>
 
-            {/* Right: Headshot and key stats */}
-            <div className="lg:col-span-1 flex flex-col items-center space-y-6">
-              {/* Headshot */}
-              <div className="hero-element relative w-48 h-48 md:w-64 md:h-64">
-                <div
-                  className="absolute inset-0 rounded-full"
-                  style={{
-                    background: `radial-gradient(circle at 30% 30%, ${teamColour}30, transparent 70%)`,
-                  } as React.CSSProperties}
-                />
-                <div className="relative w-full h-full rounded-full overflow-hidden border-4" style={{ borderColor: `${teamColour}40` } as React.CSSProperties}>
-                  {driver.headshotUrl ? (
-                    <Image
-                      ref={headshotRef}
-                      src={driver.headshotUrl}
-                      alt={driver.fullName}
-                      fill
-                      className="object-cover"
-                      priority
-                      sizes="256px"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center" style={{ background: `${teamColour}20` } as React.CSSProperties}>
-                      <span className="text-6xl font-black" style={{ color: teamColour } as React.CSSProperties}>
-                        {driver.firstName[0]}{driver.lastName[0]}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Key career stats */}
-              <div className="hero-element w-full">
-                <Card variant="elevated" className="p-6">
-                  <h3 className="text-lg font-heading font-semibold text-foreground mb-4 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full" style={{ background: teamColour } as React.CSSProperties} />
-                    Career Highlights
-                  </h3>
-                  <div className="grid grid-cols-3 gap-4">
-                    <StatValue value={driver.championships} label="Titles" colour={teamColour} />
-                    <StatValue value={driver.wins} label="Wins" colour={teamColour} />
-                    <StatValue value={driver.podiums} label="Podiums" colour={teamColour} />
-                    <StatValue value={driver.poles} label="Poles" colour={teamColour} />
-                    <StatValue value={driver.fastestLaps} label="Fastest Laps" colour={teamColour} />
-                    <StatValue value={driver.points.toLocaleString()} label="Points" colour={teamColour} />
+            {/* Driver Details */}
+            <div className="lg:col-span-1 space-y-4 text-right lg:text-left">
+              <GlassCard className="p-6" padding="none" hover strong style={{ "--team-accent": teamColour } as React.CSSProperties}>
+                <h3 className="text-label font-semibold uppercase tracking-wider text-secondary mb-4">Driver Information</h3>
+                <dl className="space-y-3 text-body-sm">
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-secondary">Nationality</dt>
+                    <dd className="font-medium text-primary text-right lg:text-left flex items-center gap-2">
+                      <Flag code={driver.nationality} size="sm" />
+                      {driver.nationality}
+                    </dd>
                   </div>
-                </Card>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-secondary">Date of Birth</dt>
+                    <dd className="font-mono-tabular font-medium text-primary text-right lg:text-left">
+                      {new Date(driver.dateOfBirth).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-secondary">Place of Birth</dt>
+                    <dd className="font-medium text-primary text-right lg:text-left">{driver.placeOfBirth}</dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-secondary">Debut Year</dt>
+                    <dd className="font-mono-tabular font-medium text-primary text-right lg:text-left">{driver.debutYear}</dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-secondary">Current Team</dt>
+                    <dd className="font-medium text-primary text-right lg:text-left flex items-center justify-end lg:justify-start gap-2">
+                      <span
+                        className="w-2.5 h-2.5 rounded-full"
+                        style={{ background: teamColour } as React.CSSProperties}
+                      />
+                      {driver.teamName || "—"}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-secondary">Career Points</dt>
+                    <dd className="font-mono-tabular font-medium text-primary text-right lg:text-left">{driver.points.toLocaleString()}</dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-secondary">Race Entries</dt>
+                    <dd className="font-mono-tabular font-medium text-primary text-right lg:text-left">{driver.entries}</dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-secondary">Race Starts</dt>
+                    <dd className="font-mono-tabular font-medium text-primary text-right lg:text-left">{driver.starts}</dd>
+                  </div>
+                </dl>
+              </GlassCard>
+
+              <div className="flex items-center gap-2 p-4 glass rounded-xl" style={{ borderColor: `${teamColour}40` } as React.CSSProperties}>
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `${teamColour}20` } as React.CSSProperties}>
+                  <span className="text-sm font-bold" style={{ color: teamColour }}>{driver.teamName?.split(" ").map(w => w[0]).join("") || "?"}</span>
+                </div>
+                <div className="text-body-sm">
+                  <div className="text-secondary">Current Team</div>
+                  <div className="font-medium text-primary">{driver.teamName || "Free Agent"}</div>
+                </div>
               </div>
             </div>
           </div>
-        </Container>
+        </div>
       </div>
     </section>
-  );
-}
-
-function BioItem({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="p-3 rounded-xl bg-surface/50 border border-border/50">
-      <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</div>
-      <div className="text-sm font-medium text-foreground mt-1">{value}</div>
-    </div>
-  );
-}
-
-function StatValue({ value, label, colour }: { value: string | number; label: string; colour: string }) {
-  return (
-    <div className="text-center">
-      <div className="stat-value text-3xl font-heading font-black tracking-tight" style={{ color: colour } as React.CSSProperties}>
-        {value}
-      </div>
-      <div className="text-xs text-muted-foreground uppercase tracking-wider mt-1">{label}</div>
-    </div>
   );
 }

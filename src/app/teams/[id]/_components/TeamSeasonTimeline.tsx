@@ -3,8 +3,10 @@
 import { useRef, useEffect, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { GlassCard, GlassBadge } from "@/components/ui";
 import { Flag } from "@/components/ui/Flag";
-import { Card } from "@/components/ui/Card";
+import { Container } from "@/components/ui/Container";
+import { SplitText } from "@/components/animations/SplitText";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -56,7 +58,6 @@ interface TeamSeasonStats {
   }>;
 }
 
-// Historical season data for each team
 const TEAM_SEASON_HISTORY: Record<string, Array<{
   year: number;
   position: number;
@@ -173,33 +174,50 @@ export function TeamSeasonTimeline({ team, history }: TeamSeasonTimelineProps) {
     return () => ctx.revert();
   }, []);
 
-  const seasons = TEAM_SEASON_HISTORY[team.id] || [];
+  // Transform API history data to match the expected format with carName and notable
+  const apiSeasons = history.map((h) => ({
+    year: h.season,
+    position: h.position,
+    points: h.points,
+    wins: h.wins,
+    podiums: h.podiums,
+    poles: h.poles,
+    drivers: h.drivers.map((d) => ({
+      name: d.name,
+      number: d.number,
+      points: d.points,
+      position: d.position,
+      nationality: "", // Not available in API response
+    })),
+    carName: "", // Not available in API response
+    notable: "", // Not available in API response
+  }));
+
+  // Use static data which has carName and notable, fallback to API data
+  const staticSeasons = TEAM_SEASON_HISTORY[team.id] || [];
+  const seasons = staticSeasons.length > 0 ? staticSeasons : apiSeasons;
 
   return (
-    <section ref={sectionRef} className="py-20 bg-background">
-      <div className="max-w-7xl mx-auto px-4">
+    <section ref={sectionRef} className="py-20 bg-obsidian-900/50">
+      <Container size="2xl">
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <h2 className="text-display-md font-heading font-bold tracking-tight text-foreground mb-4">
-            Season Timeline
-          </h2>
-          <p className="text-lg text-muted-foreground">
-            Every season in {team.name}'s Formula 1 history
-          </p>
+          <SplitText text="SEASON TIMELINE" as="h2" className="font-display-bold text-display-md text-primary mb-4" split="words" stagger={0.08} />
+          <p className="text-body-lg text-secondary">Every season in {team.name}'s Formula 1 history</p>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px]" role="table">
             <thead>
-              <tr className="border-b border-border/50">
-                <th className="text-left py-4 px-4 font-semibold text-muted-foreground uppercase tracking-wider text-sm">Season</th>
-                <th className="text-center py-4 px-4 font-semibold text-muted-foreground uppercase tracking-wider text-sm">Car</th>
-                <th className="text-center py-4 px-4 font-semibold text-muted-foreground uppercase tracking-wider text-sm">Pos</th>
-                <th className="text-center py-4 px-4 font-semibold text-muted-foreground uppercase tracking-wider text-sm">Points</th>
-                <th className="text-center py-4 px-4 font-semibold text-muted-foreground uppercase tracking-wider text-sm">Wins</th>
-                <th className="text-center py-4 px-4 font-semibold text-muted-foreground uppercase tracking-wider text-sm">Podiums</th>
-                <th className="text-center py-4 px-4 font-semibold text-muted-foreground uppercase tracking-wider text-sm">Poles</th>
-                <th className="text-left py-4 px-4 font-semibold text-muted-foreground uppercase tracking-wider text-sm">Drivers</th>
-                <th className="text-left py-4 px-4 font-semibold text-muted-foreground uppercase tracking-wider text-sm">Notable</th>
+              <tr className="border-b border-border-hairline">
+                <th className="text-left py-4 px-4 font-semibold text-secondary uppercase tracking-wider text-label">Season</th>
+                <th className="text-center py-4 px-4 font-semibold text-secondary uppercase tracking-wider text-label">Car</th>
+                <th className="text-center py-4 px-4 font-semibold text-secondary uppercase tracking-wider text-label">Pos</th>
+                <th className="text-center py-4 px-4 font-semibold text-secondary uppercase tracking-wider text-label">Points</th>
+                <th className="text-center py-4 px-4 font-semibold text-secondary uppercase tracking-wider text-label">Wins</th>
+                <th className="text-center py-4 px-4 font-semibold text-secondary uppercase tracking-wider text-label">Podiums</th>
+                <th className="text-center py-4 px-4 font-semibold text-secondary uppercase tracking-wider text-label">Poles</th>
+                <th className="text-left py-4 px-4 font-semibold text-secondary uppercase tracking-wider text-label">Drivers</th>
+                <th className="text-left py-4 px-4 font-semibold text-secondary uppercase tracking-wider text-label">Notable</th>
               </tr>
             </thead>
             <tbody>
@@ -208,6 +226,7 @@ export function TeamSeasonTimeline({ team, history }: TeamSeasonTimelineProps) {
                   key={season.year}
                   season={season}
                   teamColour={team.colour}
+                  teamSecondaryColour={team.secondaryColour || team.colour}
                   isExpanded={expandedYear === season.year}
                   onToggle={() => setExpandedYear(expandedYear === season.year ? null : season.year)}
                   index={index}
@@ -218,34 +237,31 @@ export function TeamSeasonTimeline({ team, history }: TeamSeasonTimelineProps) {
         </div>
 
         {seasons.length === 0 && (
-          <div className="text-center py-16 text-muted-foreground">
+          <div className="text-center py-16 text-secondary">
             <p>Season history not available for this team.</p>
           </div>
         )}
-      </div>
+      </Container>
     </section>
   );
 }
 
-function SeasonRow({
-  season,
-  teamColour,
-  isExpanded,
-  onToggle,
-  index,
-}: {
+interface SeasonRowProps {
   season: typeof TEAM_SEASON_HISTORY[keyof typeof TEAM_SEASON_HISTORY][0];
   teamColour: string;
+  teamSecondaryColour: string;
   isExpanded: boolean;
   onToggle: () => void;
   index: number;
-}) {
+}
+
+function SeasonRow({ season, teamColour, teamSecondaryColour, isExpanded, onToggle, index }: SeasonRowProps) {
   const isChampion = season.position === 1;
 
   return (
     <>
       <tr
-        className={`season-row transition-all duration-300 hover:bg-surface cursor-pointer ${isChampion ? "bg-yellow-500/5" : ""}`}
+        className={`season-row transition-all duration-300 cursor-pointer ${isChampion ? "bg-yellow-500/5" : ""}`}
         style={{ transitionDelay: `${index * 0.03}s` } as React.CSSProperties}
         onClick={onToggle}
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onToggle(); }}
@@ -253,60 +269,55 @@ function SeasonRow({
         role="button"
         aria-expanded={isExpanded}
       >
-        <td className="py-4 px-4 font-mono font-semibold text-foreground">
+        <td className="py-4 px-4 font-mono-tabular font-semibold text-primary">
           {season.year}
         </td>
         <td className="py-4 px-4 text-center">
-          <span className="px-3 py-1 rounded-full text-sm font-medium" style={{ background: teamColour + "20", color: teamColour } as React.CSSProperties}>
+          <GlassBadge variant="team" size="sm" teamAccent={teamColour} className="px-3 py-1">
             {season.carName}
-          </span>
+          </GlassBadge>
         </td>
-        <td className="py-4 px-4 text-center font-heading font-bold text-xl" style={{ color: isChampion ? "#F5A623" : "inherit" } as React.CSSProperties}>
+        <td className="py-4 px-4 text-center font-display-bold text-xl" style={{ color: isChampion ? "#F5A623" : "inherit" } as React.CSSProperties}>
           {isChampion ? "🏆 1" : season.position}
         </td>
-        <td className="py-4 px-4 text-center text-foreground">{season.points.toLocaleString()}</td>
-        <td className="py-4 px-4 text-center text-foreground font-semibold">{season.wins}</td>
-        <td className="py-4 px-4 text-center text-foreground">{season.podiums}</td>
-        <td className="py-4 px-4 text-center text-foreground">{season.poles}</td>
+        <td className="py-4 px-4 text-center text-primary font-mono-tabular">{season.points.toLocaleString()}</td>
+        <td className="py-4 px-4 text-center text-primary font-semibold">{season.wins}</td>
+        <td className="py-4 px-4 text-center text-primary">{season.podiums}</td>
+        <td className="py-4 px-4 text-center text-primary">{season.poles}</td>
         <td className="py-4 px-4">
           <div className="flex flex-wrap gap-1">
             {season.drivers.map((d) => (
-              <span
-                key={d.number}
-                className="px-2 py-0.5 text-xs rounded bg-surface border border-border/50"
-                title={`${d.name} - ${d.points} pts`}
-              >
+              <GlassBadge key={d.number} variant="outline" size="sm" className="px-2 py-0.5" title={`${d.name} - ${d.points} pts`}>
                 #{d.number}
-              </span>
+              </GlassBadge>
             ))}
           </div>
         </td>
-        <td className="py-4 px-4 text-sm text-muted-foreground max-w-xs truncate">
+        <td className="py-4 px-4 text-body-sm text-secondary max-w-xs truncate">
           {season.notable}
         </td>
       </tr>
 
-      {/* Expanded row */}
       {isExpanded && (
         <tr className="season-detail-row">
           <td colSpan={9} className="py-0 px-4">
-            <div className="bg-surface border-t border-border/50 border-b border-border/50 p-6 animate-slide-down">
+            <div className="bg-obsidian-900/80 border-t border-border-hairline border-b border-border-hairline p-6 animate-slide-down">
               <div className="grid md:grid-cols-3 gap-6">
                 <div>
-                  <h4 className="font-semibold text-foreground mb-3">Driver Lineup</h4>
+                  <h4 className="text-label font-semibold uppercase tracking-wider text-secondary mb-3">Driver Lineup</h4>
                   <div className="space-y-2">
                     {season.drivers.map((d) => (
-                      <div key={d.number} className="flex items-center justify-between py-2 border-b border-border/50">
+                      <div key={d.number} className="flex items-center justify-between py-2 border-b border-border-hairline">
                         <div className="flex items-center gap-3">
                           <Flag code={d.nationality} size="sm" />
-                          <span className="font-medium">{d.name}</span>
-                          <span className="px-2 py-0.5 text-xs font-bold rounded" style={{ background: teamColour + "20", color: teamColour } as React.CSSProperties}>
+                          <span className="font-medium text-primary">{d.name}</span>
+                          <GlassBadge variant="team" size="sm" teamAccent={teamColour} className="px-2 py-0.5">
                             #{d.number}
-                          </span>
+                          </GlassBadge>
                         </div>
                         <div className="text-right">
-                          <div className="font-semibold text-foreground">{d.points} pts</div>
-                          <div className="text-xs text-muted-foreground">P{d.position}</div>
+                          <div className="font-semibold text-primary font-mono-tabular">{d.points} pts</div>
+                          <div className="text-micro text-secondary">P{d.position}</div>
                         </div>
                       </div>
                     ))}
@@ -314,38 +325,38 @@ function SeasonRow({
                 </div>
 
                 <div>
-                  <h4 className="font-semibold text-foreground mb-3">Season Summary</h4>
-                  <dl className="space-y-2 text-sm">
+                  <h4 className="text-label font-semibold uppercase tracking-wider text-secondary mb-3">Season Summary</h4>
+                  <dl className="space-y-2 text-body-sm">
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Championship Position</dt>
-                      <dd className="font-semibold text-foreground">{season.position}{getOrdinalSuffix(season.position)}</dd>
+                      <dt className="text-secondary">Championship Position</dt>
+                      <dd className="font-semibold text-primary">{season.position}{getOrdinalSuffix(season.position)}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Total Points</dt>
-                      <dd className="font-semibold text-foreground">{season.points.toLocaleString()}</dd>
+                      <dt className="text-secondary">Total Points</dt>
+                      <dd className="font-semibold text-primary font-mono-tabular">{season.points.toLocaleString()}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Race Wins</dt>
-                      <dd className="font-semibold text-foreground">{season.wins}</dd>
+                      <dt className="text-secondary">Race Wins</dt>
+                      <dd className="font-semibold text-primary">{season.wins}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Podium Finishes</dt>
-                      <dd className="font-semibold text-foreground">{season.podiums}</dd>
+                      <dt className="text-secondary">Podium Finishes</dt>
+                      <dd className="font-semibold text-primary">{season.podiums}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Pole Positions</dt>
-                      <dd className="font-semibold text-foreground">{season.poles}</dd>
+                      <dt className="text-secondary">Pole Positions</dt>
+                      <dd className="font-semibold text-primary">{season.poles}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Car</dt>
-                      <dd className="font-semibold text-foreground">{season.carName}</dd>
+                      <dt className="text-secondary">Car</dt>
+                      <dd className="font-semibold text-primary">{season.carName}</dd>
                     </div>
                   </dl>
                 </div>
 
                 <div>
-                  <h4 className="font-semibold text-foreground mb-3">Notable Achievement</h4>
-                  <p className="text-muted-foreground leading-relaxed">{season.notable}</p>
+                  <h4 className="text-label font-semibold uppercase tracking-wider text-secondary mb-3">Notable Achievement</h4>
+                  <p className="text-body-sm text-secondary leading-relaxed">{season.notable}</p>
                 </div>
               </div>
             </div>

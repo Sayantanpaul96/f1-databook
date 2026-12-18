@@ -1,16 +1,16 @@
 "use client";
 
-import { forwardRef, useState, useEffect, type HTMLAttributes } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/Button";
+import { GlassButton, GlassLink } from "@/components/ui/GlassButton";
 import { Container } from "@/components/ui/Container";
-import { Menu, X, ChevronDown, Flag, Trophy, Users, MapPin, Calendar } from "lucide-react";
+import { Menu, X, ChevronDown, Users, MapPin, Trophy, Calendar, Search } from "lucide-react";
 
 const navigation = [
   { href: "/teams", label: "Teams", icon: Users },
-  { href: "/drivers", label: "Drivers", icon: User },
+  { href: "/drivers", label: "Drivers", icon: MapPin },
   { href: "/circuits", label: "Circuits", icon: MapPin },
   { href: "/championship", label: "Championship", icon: Trophy },
   { href: "/calendar", label: "Calendar", icon: Calendar },
@@ -55,21 +55,22 @@ export function Header() {
   return (
     <header
       className={cn(
-        "fixed top-0 left-0 right-0 z-fixed transition-all duration-base",
+        "fixed top-0 left-0 right-0 z-[1000] transition-all duration-base",
         isScrolled
-          ? "bg-background/95 backdrop-blur-md border-b border-default shadow-lg"
-          : "bg-background/80 backdrop-blur-md border-b border-default/50"
+          ? "glass-strong shadow-lg"
+          : "glass"
       )}
       role="banner"
+      style={{ backdropFilter: "blur(20px) saturate(160%)" }}
     >
       <Container size="2xl" padding="md">
         <div className="flex h-16 items-center justify-between gap-4">
           <Link
             href="/"
-            className="flex items-center gap-2 font-display text-heading-md text-primary hover:opacity-80 transition-opacity focus-visible:outline-accent focus-visible:outline-2 focus-visible:outline-offset-2 rounded-sm"
+            className="flex items-center gap-2 font-display-bold text-heading-lg text-primary hover:opacity-80 transition-opacity focus-visible:outline-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 rounded-sm"
             aria-label="F1 Databook Home"
           >
-            <span className="text-accent">F1</span>
+            <span className="text-accent-primary">F1</span>
             <span className="hidden sm:inline">DATABOOK</span>
           </Link>
 
@@ -82,10 +83,11 @@ export function Header() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "flex items-center gap-2 px-4 py-2 text-label font-medium rounded-md transition-all duration-fast",
+                    "relative flex items-center gap-2 px-4 py-2 text-label font-medium rounded-lg transition-all duration-fast",
+                    "focus-visible:outline-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2",
                     isActive
-                      ? "text-accent bg-accent-subtle"
-                      : "text-secondary hover:text-primary hover:bg-surface-elevated"
+                      ? "text-accent-primary before:absolute before:bottom-1 before:left-1/2 before:-translate-x-1/2 before:w-6 before:h-0.5 before:bg-accent-primary before:rounded-full"
+                      : "text-secondary hover:text-primary hover:bg-white/5"
                   )}
                   aria-current={isActive ? "page" : undefined}
                 >
@@ -102,33 +104,34 @@ export function Header() {
                 type="button"
                 className={cn(
                   "flex items-center gap-2 px-3 py-2 text-label font-medium text-secondary",
-                  "hover:text-primary hover:bg-surface-elevated rounded-md transition-colors duration-fast",
-                  "focus-visible:outline-accent focus-visible:outline-2 focus-visible:outline-offset-2"
+                  "hover:text-primary hover:bg-white/5 rounded-lg transition-colors duration-fast",
+                  "focus-visible:outline-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2"
                 )}
                 onClick={() => setIsSeasonOpen(!isSeasonOpen)}
                 aria-expanded={isSeasonOpen}
                 aria-haspopup="listbox"
               >
                 <Calendar className="h-4 w-4" aria-hidden="true" />
-                <span>{currentSeason}</span>
-                <ChevronDown className={cn("h-4 w-4 transition-transform", isSeasonOpen && "rotate-180")} aria-hidden="true" />
+                <span className="tabular-nums">{currentSeason}</span>
+                <ChevronDown className={cn("h-4 w-4 transition-transform duration-fast", isSeasonOpen && "rotate-180")} aria-hidden="true" />
               </button>
 
               {isSeasonOpen && (
                 <ul
-                  className="season-dropdown absolute right-0 mt-2 w-48 rounded-md bg-surface-elevated border border-default shadow-xl overflow-hidden"
+                  className="glass absolute right-0 mt-2 w-48 rounded-lg p-1 shadow-xl overflow-hidden animate-slide-down"
                   role="listbox"
                   aria-label="Available seasons"
+                  style={{ backdropFilter: "blur(20px) saturate(160%)" }}
                 >
                   {seasonOptions.map((season) => (
                     <li key={season.value} role="option" aria-selected={season.value === currentSeason}>
                       <button
                         type="button"
                         className={cn(
-                          "w-full px-4 py-2 text-label font-medium text-left transition-colors duration-fast",
+                          "w-full px-4 py-2 text-label font-medium text-left rounded-md transition-colors duration-fast",
                           season.value === currentSeason
-                            ? "text-accent bg-accent-subtle"
-                            : "text-secondary hover:text-primary hover:bg-surface"
+                            ? "text-accent-primary bg-accent-subtle"
+                            : "text-secondary hover:text-primary hover:bg-white/5"
                         )}
                         onClick={() => handleSeasonChange(season.value)}
                       >
@@ -140,19 +143,20 @@ export function Header() {
               )}
             </div>
 
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/search" className="flex items-center gap-2">
-                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                <span className="hidden sm:inline">Search</span>
-              </Link>
-            </Button>
+            <GlassLink
+              variant="ghost"
+              size="sm"
+              href="/search"
+              leftIcon={<Search className="h-4 w-4" aria-hidden="true" />}
+              className="whitespace-nowrap"
+            >
+              <span className="hidden sm:inline-flex">Search</span>
+            </GlassLink>
           </div>
 
           <button
             type="button"
-            className="md:hidden p-2 text-secondary hover:text-primary hover:bg-surface-elevated rounded-md transition-colors duration-fast"
+            className="md:hidden p-2 text-secondary hover:text-primary hover:bg-white/5 rounded-lg transition-colors duration-fast"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-menu"
@@ -163,7 +167,7 @@ export function Header() {
         </div>
 
         {isMobileMenuOpen && (
-          <div id="mobile-menu" className="mobile-menu md:hidden py-4 border-t border-default" role="navigation" aria-label="Mobile navigation">
+          <div id="mobile-menu" className="mobile-menu md:hidden py-4 border-t border-hairline animate-slide-down" role="navigation" aria-label="Mobile navigation">
             <div className="flex flex-col gap-1">
               {navigation.map((item) => {
                 const Icon = item.icon;
@@ -173,10 +177,10 @@ export function Header() {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "flex items-center gap-3 px-4 py-3 text-body font-medium rounded-md transition-colors duration-fast",
+                      "flex items-center gap-3 px-4 py-3 text-body font-medium rounded-lg transition-colors duration-fast",
                       isActive
-                        ? "text-accent bg-accent-subtle"
-                        : "text-secondary hover:text-primary hover:bg-surface-elevated"
+                        ? "text-accent-primary bg-accent-subtle"
+                        : "text-secondary hover:text-primary hover:bg-white/5"
                     )}
                     aria-current={isActive ? "page" : undefined}
                   >
@@ -186,7 +190,7 @@ export function Header() {
                 );
               })}
             </div>
-            <div className="mt-4 pt-4 border-t border-default flex flex-col gap-2">
+            <div className="mt-4 pt-4 border-t border-hairline flex flex-col gap-2">
               <div className="flex items-center gap-3 px-4 py-3 text-label font-medium text-secondary">
                 <Calendar className="h-5 w-5" aria-hidden="true" />
                 <span>Season: {currentSeason}</span>
@@ -200,22 +204,18 @@ export function Header() {
                     className={cn(
                       "px-3 py-2 text-sm font-medium rounded-xl transition-all",
                       season.value === currentSeason
-                        ? "text-accent bg-accent-subtle border border-accent/50"
-                        : "text-secondary bg-background border border-border/50 hover:text-foreground hover:border-accent/50"
+                        ? "text-accent-primary bg-accent-subtle border border-accent-primary/30"
+                        : "text-secondary bg-white/5 border border-hairline hover:text-primary hover:border-accent-primary/30"
                     )}
                   >
                     {season.label}
                   </button>
                 ))}
               </div>
-              <Button variant="outline" size="sm" className="w-full" asChild>
-                <Link href="/search" className="flex items-center justify-center gap-2">
-                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                  Search
-                </Link>
-              </Button>
+              <GlassLink variant="outline" size="sm" href="/search" className="w-full flex items-center justify-center gap-2">
+                <Search className="h-4 w-4" aria-hidden="true" />
+                Search
+              </GlassLink>
             </div>
           </div>
         )}
@@ -223,5 +223,3 @@ export function Header() {
     </header>
   );
 }
-
-import { User } from "lucide-react";

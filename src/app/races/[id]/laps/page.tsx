@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import { GlassCard, GlassBadge, GlassLoadingState, GlassErrorState, GlassEmptyState, EmptyState } from "@/components/ui";
 import { Container, Section } from "@/components/ui/Container";
 import { Footer } from "@/components/layout/Footer";
 import { AlertTriangle, Info } from "lucide-react";
@@ -95,42 +96,43 @@ export default function RaceLapsPage() {
 
   if (loading || isNaN(meetingKey) || isNaN(sessionKey)) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[var(--color-bg-main)]">
         <main className="flex-1 pt-16">
           <Container size="2xl">
-            <Section paddingY="xl" background="gradient">
+            <Section paddingY="xl" className="relative">
+              <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-accent-primary)]/10 via-transparent to-transparent" />
               <Container size="2xl">
-                <div className="animate-pulse space-y-8">
-                  <div className="h-8 bg-surface/50 rounded w-1/4" />
-                  <div className="h-12 bg-surface/50 rounded w-1/2" />
+                <div className="relative z-10 animate-pulse space-y-8">
+                  <div className="h-8 bg-[var(--color-surface-base)]/50 rounded w-1/4" />
+                  <div className="h-12 bg-[var(--color-surface-base)]/50 rounded w-1/2" />
                 </div>
               </Container>
             </Section>
-            <Section paddingY="xl" background="default">
+            <Section paddingY="xl">
               <Container size="2xl">
                 <div className="animate-pulse">
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead>
-                        <tr className="border-b border-border/50 bg-surface/50">
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Driver</th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Lap</th>
-                          <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">Time</th>
-                          <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">S1</th>
-                          <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">S2</th>
-                          <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">S3</th>
-                          <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">Pit Out</th>
+                        <tr className="border-b border-[var(--color-border-hairline)] bg-[var(--color-surface-base)]/50">
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-secondary uppercase tracking-wider">Driver</th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-secondary uppercase tracking-wider">Lap</th>
+                          <th className="px-4 py-3 text-center text-xs font-semibold text-secondary uppercase tracking-wider">Time</th>
+                          <th className="px-4 py-3 text-center text-xs font-semibold text-secondary uppercase tracking-wider">S1</th>
+                          <th className="px-4 py-3 text-center text-xs font-semibold text-secondary uppercase tracking-wider">S2</th>
+                          <th className="px-4 py-3 text-center text-xs font-semibold text-secondary uppercase tracking-wider">S3</th>
+                          <th className="px-4 py-3 text-center text-xs font-semibold text-secondary uppercase tracking-wider">Pit Out</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-border/30">
+                      <tbody className="divide-y divide-[var(--color-border-hairline)]/50">
                         {Array.from({ length: 10 }).map((_, i) => (
-                          <tr key={i} className="hover:bg-surface/50 transition-colors">
-                            <td className="px-4 py-3 font-medium text-foreground">—</td>
-                            <td className="px-4 py-3 font-mono text-muted-foreground">—</td>
-                            <td className="px-4 py-3 text-center font-mono font-semibold text-foreground">—</td>
-                            <td className="px-4 py-3 text-center font-mono text-muted-foreground">—</td>
-                            <td className="px-4 py-3 text-center font-mono text-muted-foreground">—</td>
-                            <td className="px-4 py-3 text-center font-mono text-muted-foreground">—</td>
+                          <tr key={i} className="hover:bg-[var(--color-surface-base)]/50 transition-colors">
+                            <td className="px-4 py-3 font-medium text-secondary">—</td>
+                            <td className="px-4 py-3 font-mono text-secondary">—</td>
+                            <td className="px-4 py-3 text-center font-mono font-semibold text-secondary">—</td>
+                            <td className="px-4 py-3 text-center font-mono text-secondary">—</td>
+                            <td className="px-4 py-3 text-center font-mono text-secondary">—</td>
+                            <td className="px-4 py-3 text-center font-mono text-secondary">—</td>
                             <td className="px-4 py-3 text-center">—</td>
                           </tr>
                         ))}
@@ -149,17 +151,17 @@ export default function RaceLapsPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[var(--color-bg-main)]">
         <main className="flex-1 pt-16">
           <div className="max-w-2xl mx-auto px-6 py-20 text-center">
-            <div className="p-4 bg-destructive/10 rounded-2xl w-fit mx-auto mb-6">
-              <AlertTriangle className="w-10 h-10 text-destructive mx-auto mb-3" />
+            <div className="p-4 glass rounded-2xl w-fit mx-auto mb-6 border border-[var(--color-border-hairline)]" style={{ background: "rgba(245,34,50,0.1)" }}>
+              <AlertTriangle className="w-10 h-10 text-[var(--color-accent-primary)] mx-auto mb-3" />
             </div>
-            <h1 className="text-2xl font-bold text-foreground mb-3">Failed to Load Data</h1>
-            <p className="text-muted-foreground mb-6">{error}</p>
+            <h1 className="font-display-bold text-2xl text-primary mb-3">Failed to Load Data</h1>
+            <p className="text-secondary mb-6">{error}</p>
             <button
               onClick={() => window.location.reload()}
-              className="px-6 py-3 bg-accent text-accent-foreground rounded-xl font-medium hover:opacity-90 transition-opacity"
+              className="px-6 py-3 bg-[var(--color-accent-primary)] text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
             >
               Retry
             </button>
@@ -172,25 +174,25 @@ export default function RaceLapsPage() {
 
   if (notFoundError || !race) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[var(--color-bg-main)]">
         <main className="flex-1 pt-16">
           <div className="max-w-2xl mx-auto px-6 py-20 text-center">
-            <div className="p-4 bg-muted/50 rounded-2xl w-fit mx-auto mb-6">
-              <Info className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+            <div className="p-4 glass rounded-2xl w-fit mx-auto mb-6 border border-[var(--color-border-hairline)]">
+              <Info className="w-10 h-10 text-secondary mx-auto mb-3" />
             </div>
-            <h1 className="text-2xl font-bold text-foreground mb-3">No Data Available</h1>
-            <p className="text-muted-foreground mb-6">
+            <h1 className="font-display-bold text-2xl text-primary mb-3">No Data Available</h1>
+            <p className="text-secondary mb-6">
               {notFoundError || "No lap time data found for this race."}
             </p>
-            <p className="text-sm text-muted-foreground/70 mb-8">
+            <p className="text-sm text-secondary/70 mb-8">
               The race may not have occurred yet or data is not available.
             </p>
-            <a
+            <Link
               href="/races"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-background border border-border/50 rounded-xl font-medium text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 glass rounded-xl font-medium text-secondary border border-[var(--color-border-hairline)] hover:border-[var(--color-accent-primary)]/50 hover:bg-[var(--color-accent-primary)]/10 transition-all"
             >
               ← Back to Races
-            </a>
+            </Link>
           </div>
         </main>
         <Footer />
@@ -199,25 +201,26 @@ export default function RaceLapsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[var(--color-bg-main)]">
       <main className="flex-1 pt-16">
-        <Section paddingY="xl" background="gradient">
+        <Section paddingY="xl" className="relative">
+          <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-accent-primary)]/10 via-transparent to-transparent" />
           <Container size="2xl">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
               <div>
-                <p className="text-sm font-medium text-accent uppercase tracking-wider mb-2">
+                <p className="text-micro font-semibold uppercase tracking-wider text-[var(--color-accent-primary)] mb-2">
                   {race.year} {race.name}
                 </p>
-                <h1 className="text-display-md font-heading font-black tracking-tight text-foreground mb-4">
+                <h1 className="font-display-bold text-display-xl md:text-display-2xl text-primary mb-4">
                   Lap Times
                 </h1>
-                <p className="text-lg text-muted-foreground max-w-2xl">
+                <p className="text-body-lg text-secondary max-w-2xl">
                   Lap-by-lap analysis with sector times for every driver.
                 </p>
               </div>
               <Link
                 href={`/races/${race.meetingKey}-${race.sessionKey}`}
-                className="px-6 py-3 bg-background border border-border/50 rounded-xl font-medium text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all"
+                className="glass-link px-6 py-3 rounded-xl font-medium text-body-sm transition-all"
               >
                 ← Back to Race
               </Link>
@@ -225,50 +228,54 @@ export default function RaceLapsPage() {
           </Container>
         </Section>
 
-        <Section paddingY="xl" background="default">
+        <Section paddingY="xl">
           <Container size="2xl">
             {laps.length === 0 ? (
-              <div className="text-center py-20 text-muted-foreground">
-                <p>Lap time data not available for this race.</p>
-              </div>
+              <EmptyState
+                illustration={<svg className="w-12 h-12 text-muted/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
+                title="No Lap Data"
+                message="Lap time data not available for this race."
+                size="lg"
+              />
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b border-border/50 bg-surface/50">
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Driver</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Lap</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">Time</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">S1</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">S2</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">S3</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">Pit Out</th>
+                    <tr className="border-b border-[var(--color-border-hairline)] bg-[var(--color-surface-base)]/50">
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-secondary uppercase tracking-wider">Driver</th>
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-secondary uppercase tracking-wider">Lap</th>
+                      <th className="px-4 py-3 text-center text-xs font-semibold text-secondary uppercase tracking-wider">Time</th>
+                      <th className="px-4 py-3 text-center text-xs font-semibold text-secondary uppercase tracking-wider">S1</th>
+                      <th className="px-4 py-3 text-center text-xs font-semibold text-secondary uppercase tracking-wider">S2</th>
+                      <th className="px-4 py-3 text-center text-xs font-semibold text-secondary uppercase tracking-wider">S3</th>
+                      <th className="px-4 py-3 text-center text-xs font-semibold text-secondary uppercase tracking-wider">Pit Out</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border/30">
+                  <tbody className="divide-y divide-[var(--color-border-hairline)]/50">
                     {laps.slice(0, 500).map((lap) => (
-                      <tr key={`${lap.driver_number}-${lap.lap_number}`} className="hover:bg-surface/50 transition-colors">
-                        <td className="px-4 py-3 font-medium text-foreground">
+                      <tr key={`${lap.driver_number}-${lap.lap_number}`} className="hover:bg-[var(--color-surface-base)]/50 transition-colors">
+                        <td className="px-4 py-3 font-medium text-primary">
                           {lap.driver_number}
                         </td>
-                        <td className="px-4 py-3 font-mono text-muted-foreground">{lap.lap_number}</td>
-                        <td className="px-4 py-3 text-center font-mono font-semibold text-foreground">
+                        <td className="px-4 py-3 font-mono text-secondary">{lap.lap_number}</td>
+                        <td className="px-4 py-3 text-center font-mono font-semibold text-primary">
                           {lap.lap_duration ? formatLapTime(lap.lap_duration) : "—"}
                         </td>
-                        <td className="px-4 py-3 text-center font-mono text-muted-foreground">
+                        <td className="px-4 py-3 text-center font-mono text-secondary">
                           {lap.sector_1 ? formatSectorTime(lap.sector_1) : "—"}
                         </td>
-                        <td className="px-4 py-3 text-center font-mono text-muted-foreground">
+                        <td className="px-4 py-3 text-center font-mono text-secondary">
                           {lap.sector_2 ? formatSectorTime(lap.sector_2) : "—"}
                         </td>
-                        <td className="px-4 py-3 text-center font-mono text-muted-foreground">
+                        <td className="px-4 py-3 text-center font-mono text-secondary">
                           {lap.sector_3 ? formatSectorTime(lap.sector_3) : "—"}
                         </td>
                         <td className="px-4 py-3 text-center">
                           {lap.is_pit_out_lap && (
-                            <span className="px-2 py-1 text-xs rounded-full bg-yellow-500/20 text-yellow-500">
+                            <GlassBadge variant="team" size="sm" team="custom" teamAccent="#FF8700" className="gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#FF8700" }} />
                               Pit Out
-                            </span>
+                            </GlassBadge>
                           )}
                         </td>
                       </tr>
@@ -276,7 +283,7 @@ export default function RaceLapsPage() {
                   </tbody>
                 </table>
                 {laps.length > 500 && (
-                  <p className="text-center text-sm text-muted-foreground mt-4">
+                  <p className="text-center text-body-sm text-secondary mt-4">
                     Showing first 500 laps of {laps.length} total.
                   </p>
                 )}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import { GlassCard, GlassBadge, GlassLoadingState, GlassErrorState, GlassEmptyState, EmptyState } from "@/components/ui";
 import { Container, Section } from "@/components/ui/Container";
 import { Footer } from "@/components/layout/Footer";
 import { AlertTriangle, Info } from "lucide-react";
@@ -84,34 +85,35 @@ export default function RaceControlPage() {
 
   if (loading || isNaN(meetingKey) || isNaN(sessionKey)) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[var(--color-bg-main)]">
         <main className="flex-1 pt-16">
           <Container size="2xl">
-            <Section paddingY="xl" background="gradient">
+            <Section paddingY="xl" className="relative">
+              <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-accent-primary)]/10 via-transparent to-transparent" />
               <Container size="2xl">
-                <div className="animate-pulse space-y-8">
-                  <div className="h-8 bg-surface/50 rounded w-1/4" />
-                  <div className="h-12 bg-surface/50 rounded w-1/2" />
+                <div className="relative z-10 animate-pulse space-y-8">
+                  <div className="h-8 bg-[var(--color-surface-base)]/50 rounded w-1/4" />
+                  <div className="h-12 bg-[var(--color-surface-base)]/50 rounded w-1/2" />
                 </div>
               </Container>
             </Section>
-            <Section paddingY="xl" background="default">
+            <Section paddingY="xl">
               <Container size="2xl">
                 <div className="animate-pulse space-y-8">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <div key={i} className="bg-surface rounded-2xl border border-border/50 overflow-hidden">
-                      <div className="px-6 py-4 bg-accent/10 border-b border-border/30">
-                        <div className="h-6 w-24 bg-border/50 rounded" />
-                        <div className="h-4 w-16 bg-border/50 rounded mt-1" />
+                    <div key={i} className="bg-[var(--color-surface-base)] rounded-2xl border border-[var(--color-border-hairline)] overflow-hidden">
+                      <div className="px-6 py-4 bg-[var(--color-accent-primary)]/10 border-b border-[var(--color-border-hairline)]">
+                        <div className="h-6 w-24 bg-[var(--color-border-hairline)] rounded" />
+                        <div className="h-4 w-16 bg-[var(--color-border-hairline)] rounded mt-1" />
                       </div>
-                      <div className="divide-y divide-border/30">
+                      <div className="divide-y divide-[var(--color-border-hairline)]/50">
                         {Array.from({ length: 3 }).map((_, j) => (
-                          <div key={j} className="px-6 py-4 hover:bg-background/50 transition-colors">
+                          <div key={j} className="px-6 py-4 hover:bg-white/5 transition-colors">
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                               <div className="flex items-center gap-4">
-                                <time className="font-mono text-sm text-muted-foreground whitespace-nowrap">—</time>
+                                <time className="font-mono text-body-sm text-secondary whitespace-nowrap">—</time>
                               </div>
-                              <p className="text-foreground whitespace-pre-wrap break-words sm:max-w-2xl">—</p>
+                              <p className="text-secondary whitespace-pre-wrap break-words sm:max-w-2xl">—</p>
                             </div>
                           </div>
                         ))}
@@ -130,17 +132,17 @@ export default function RaceControlPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[var(--color-bg-main)]">
         <main className="flex-1 pt-16">
           <div className="max-w-2xl mx-auto px-6 py-20 text-center">
-            <div className="p-4 bg-destructive/10 rounded-2xl w-fit mx-auto mb-6">
-              <AlertTriangle className="w-10 h-10 text-destructive mx-auto mb-3" />
+            <div className="p-4 glass rounded-2xl w-fit mx-auto mb-6 border border-[var(--color-border-hairline)]" style={{ background: "rgba(245,34,50,0.1)" }}>
+              <AlertTriangle className="w-10 h-10 text-[var(--color-accent-primary)] mx-auto mb-3" />
             </div>
-            <h1 className="text-2xl font-bold text-foreground mb-3">Failed to Load Data</h1>
-            <p className="text-muted-foreground mb-6">{error}</p>
+            <h1 className="font-display-bold text-2xl text-primary mb-3">Failed to Load Data</h1>
+            <p className="text-secondary mb-6">{error}</p>
             <button
               onClick={() => window.location.reload()}
-              className="px-6 py-3 bg-accent text-accent-foreground rounded-xl font-medium hover:opacity-90 transition-opacity"
+              className="px-6 py-3 bg-[var(--color-accent-primary)] text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
             >
               Retry
             </button>
@@ -153,25 +155,25 @@ export default function RaceControlPage() {
 
   if (notFoundError || !race) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[var(--color-bg-main)]">
         <main className="flex-1 pt-16">
           <div className="max-w-2xl mx-auto px-6 py-20 text-center">
-            <div className="p-4 bg-muted/50 rounded-2xl w-fit mx-auto mb-6">
-              <Info className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+            <div className="p-4 glass rounded-2xl w-fit mx-auto mb-6 border border-[var(--color-border-hairline)]">
+              <Info className="w-10 h-10 text-secondary mx-auto mb-3" />
             </div>
-            <h1 className="text-2xl font-bold text-foreground mb-3">No Data Available</h1>
-            <p className="text-muted-foreground mb-6">
+            <h1 className="font-display-bold text-2xl text-primary mb-3">No Data Available</h1>
+            <p className="text-secondary mb-6">
               {notFoundError || "No race control data found for this race."}
             </p>
-            <p className="text-sm text-muted-foreground/70 mb-8">
+            <p className="text-sm text-secondary/70 mb-8">
               The race may not have occurred yet or data is not available.
             </p>
-            <a
+            <Link
               href="/races"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-background border border-border/50 rounded-xl font-medium text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 glass rounded-xl font-medium text-secondary border border-[var(--color-border-hairline)] hover:border-[var(--color-accent-primary)]/50 hover:bg-[var(--color-accent-primary)]/10 transition-all"
             >
               ← Back to Races
-            </a>
+            </Link>
           </div>
         </main>
         <Footer />
@@ -189,25 +191,26 @@ export default function RaceControlPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[var(--color-bg-main)]">
       <main className="flex-1 pt-16">
-        <Section paddingY="xl" background="gradient">
+        <Section paddingY="xl" className="relative">
+          <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-accent-primary)]/10 via-transparent to-transparent" />
           <Container size="2xl">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
               <div>
-                <p className="text-sm font-medium text-accent uppercase tracking-wider mb-2">
+                <p className="text-micro font-semibold uppercase tracking-wider text-[var(--color-accent-primary)] mb-2">
                   {race.year} {race.name}
                 </p>
-                <h1 className="text-display-md font-heading font-black tracking-tight text-foreground mb-4">
+                <h1 className="font-display-bold text-display-xl md:text-display-2xl text-primary mb-4">
                   Race Control
                 </h1>
-                <p className="text-lg text-muted-foreground max-w-2xl">
+                <p className="text-body-lg text-secondary max-w-2xl">
                   All race control messages including safety cars, flags, penalties, and track conditions.
                 </p>
               </div>
               <Link
                 href={`/races/${race.meetingKey}-${race.sessionKey}`}
-                className="px-6 py-3 bg-background border border-border/50 rounded-xl font-medium text-foreground hover:border-accent/50 hover:bg-accent/10 transition-all"
+                className="glass-link px-6 py-3 rounded-xl font-medium text-body-sm transition-all"
               >
                 ← Back to Race
               </Link>
@@ -215,28 +218,31 @@ export default function RaceControlPage() {
           </Container>
         </Section>
 
-        <Section paddingY="xl" background="default">
+        <Section paddingY="xl">
           <Container size="2xl">
             {raceControl.length === 0 ? (
-              <div className="text-center py-20 text-muted-foreground">
-                <p>Race control data not available for this race.</p>
-              </div>
+              <EmptyState
+                illustration={<svg className="w-12 h-12 text-muted/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>}
+                title="No Race Control Data"
+                message="Race control data not available for this race."
+                size="lg"
+              />
             ) : (
-              <div className="space-y-8">
+              <div className="space-y-6">
                 {Array.from(messagesByCategory.entries())
                   .sort((a, b) => a[0].localeCompare(b[0]))
                   .map(([category, messages]) => (
-                    <div key={category} className="bg-surface rounded-2xl border border-border/50 overflow-hidden">
-                      <div className="px-6 py-4 bg-accent/10 border-b border-border/30">
-                        <h3 className="text-lg font-bold text-accent capitalize">{category.toLowerCase()}</h3>
-                        <p className="text-sm text-muted-foreground">{messages.length} message{messages.length !== 1 ? "s" : ""}</p>
+                    <GlassCard key={category} className="overflow-hidden" padding="none" strong>
+                      <div className="px-6 py-4 bg-[var(--color-accent-primary)]/10 border-b border-[var(--color-border-hairline)]">
+                        <h3 className="font-display-bold text-heading-md text-[var(--color-accent-primary)] capitalize">{category.toLowerCase()}</h3>
+                        <p className="text-body-sm text-secondary">{messages.length} message{messages.length !== 1 ? "s" : ""}</p>
                       </div>
-                      <div className="divide-y divide-border/30">
+                      <div className="divide-y divide-[var(--color-border-hairline)]/50">
                         {messages.map((msg, index) => (
-                          <div key={index} className="px-6 py-4 hover:bg-background/50 transition-colors">
+                          <div key={index} className="px-6 py-4 hover:bg-white/5 transition-colors">
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                              <div className="flex items-center gap-4">
-                                <time className="font-mono text-sm text-muted-foreground whitespace-nowrap">
+                              <div className="flex items-center gap-3 flex-wrap">
+                                <time className="font-mono text-body-sm text-secondary whitespace-nowrap">
                                   {new Date(msg.date).toLocaleTimeString("en-US", {
                                     hour12: false,
                                     minute: "2-digit",
@@ -245,29 +251,29 @@ export default function RaceControlPage() {
                                   })}
                                 </time>
                                 {msg.flag && (
-                                  <span className="px-2 py-1 text-xs font-bold rounded-full bg-yellow-500/20 text-yellow-500">
+                                  <GlassBadge variant="team" size="sm" team="custom" teamAccent="#FFD700">
                                     {msg.flag}
-                                  </span>
+                                  </GlassBadge>
                                 )}
                                 {msg.scope && (
-                                  <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-500/20 text-blue-500">
+                                  <GlassBadge variant="team" size="sm" team="custom" teamAccent="#0090FF">
                                     {msg.scope}
-                                  </span>
+                                  </GlassBadge>
                                 )}
                                 {msg.driver_number && (
-                                  <span className="px-2 py-1 text-xs font-mono font-bold rounded-full bg-accent/20 text-accent">
+                                  <GlassBadge variant="team" size="sm" team="custom" teamAccent="#F52232">
                                     #{msg.driver_number}
-                                  </span>
+                                  </GlassBadge>
                                 )}
                               </div>
-                              <p className="text-foreground whitespace-pre-wrap break-words sm:max-w-2xl">
+                              <p className="text-primary whitespace-pre-wrap break-words sm:max-w-2xl">
                                 {msg.message}
                               </p>
                             </div>
                           </div>
                         ))}
                       </div>
-                    </div>
+                    </GlassCard>
                   ))}
               </div>
             )}

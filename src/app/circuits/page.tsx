@@ -2,9 +2,17 @@
 
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { CircuitCard } from "./_components/CircuitCard";
+import { GlassCard, GlassBadge, GlassLoadingState, GlassErrorState, GlassEmptyState, EmptyState } from "@/components/ui";
 import { Container, Section } from "@/components/ui/Container";
 import { Footer } from "@/components/layout/Footer";
+import { Flag } from "@/components/ui/Flag";
+import Image from "next/image";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 interface Circuit {
   id: string;
@@ -27,18 +35,119 @@ interface Circuit {
   type: "permanent" | "street" | "road";
 }
 
-function CircuitSkeleton() {
+const circuitTypeColors: Record<string, string> = {
+  permanent: "#00D2BE",
+  street: "#FF8700",
+  road: "#6692FF",
+};
+
+const circuitTypeLabels: Record<string, string> = {
+  permanent: "Permanent",
+  street: "Street",
+  road: "Road Course",
+};
+
+function CircuitCard({ circuit, index }: { circuit: Circuit; index: number }) {
+  const cardRef = useRef<any>(null);
+  const typeColor = circuitTypeColors[circuit.type] || "#666666";
+
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+
+    gsap.fromTo(
+      card,
+      { opacity: 0, y: 30 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.6,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: card,
+          start: "top 85%",
+          once: true,
+        },
+      }
+    );
+
+    return () => {
+      ScrollTrigger.getAll().forEach((t) => {
+        if (t.trigger === card) t.kill();
+      });
+    };
+  }, []);
+
   return (
-    <div className="bg-surface rounded-2xl border border-border/50 overflow-hidden animate-pulse">
-      <div className="aspect-video bg-gradient-to-br from-border/50 to-border/20" />
-      <div className="p-4 space-y-3">
-        <div className="h-5 w-3/4 bg-border/50 rounded" />
-        <div className="h-4 w-1/2 bg-border/50 rounded" />
-        <div className="h-4 w-1/3 bg-border/50 rounded" />
+    <GlassCard
+      ref={cardRef}
+      className="relative flex flex-col overflow-hidden"
+      hover
+      strong
+      padding="none"
+      style={{ "--team-accent": typeColor, "--team-glow": `${typeColor}40` } as React.CSSProperties}
+    >
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[var(--team-accent)] to-[var(--team-glow)]" />
+
+      {/* Circuit Image */}
+      <div className="relative aspect-video overflow-hidden">
+        <Image
+          src={`/circuits/${circuit.id}.jpg`}
+          alt={`${circuit.name} circuit layout`}
+          fill
+          className="object-cover transition-transform duration-500 hover:scale-105"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+        />
+        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-black/80 to-transparent" />
+        <div className="absolute top-3 right-3">
+          <GlassBadge variant="team" size="sm" team="custom" teamAccent={typeColor}>
+            {circuitTypeLabels[circuit.type]}
+          </GlassBadge>
+        </div>
       </div>
-    </div>
+
+      {/* Circuit Info */}
+      <div className="p-4 md:p-6 flex flex-col flex-1">
+        <div className="flex items-start justify-between gap-4 mb-3">
+          <div>
+            <h3 className="font-display-bold text-heading-lg text-primary">{circuit.name}</h3>
+            <p className="text-body-sm text-secondary flex items-center gap-1">
+              <Flag code={circuit.countryCode} size="sm" />
+              <span>{circuit.country}</span>
+              <span>•</span>
+              <span>{circuit.city}</span>
+            </p>
+          </div>
+          <div className="flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center" style={{ background: `${typeColor}20` }}>
+            <span className="font-display-bold text-xl" style={{ color: typeColor }}>
+              {circuit.name.split(" ").map(w => w[0]).join("")}
+            </span>
+          </div>
+        </div>
+
+        <p className="text-body-sm text-secondary/80 line-clamp-2 mb-4 flex-1">{circuit.description}</p>
+
+        {/* Stats */}
+        <div className="grid grid-cols-3 gap-3 pt-4 border-t border-[var(--color-border-hairline)]">
+          <div className="text-center p-3 glass rounded-xl">
+            <div className="font-display-bold text-heading-md text-primary tabular-nums">{circuit.length} km</div>
+            <div className="text-micro text-secondary uppercase tracking-wider">Length</div>
+          </div>
+          <div className="text-center p-3 glass rounded-xl">
+            <div className="font-display-bold text-heading-md text-primary tabular-nums">{circuit.corners}</div>
+            <div className="text-micro text-secondary uppercase tracking-wider">Corners</div>
+          </div>
+          <div className="text-center p-3 glass rounded-xl">
+            <div className="font-display-bold text-heading-md text-primary tabular-nums">{circuit.totalRaces}</div>
+            <div className="text-micro text-secondary uppercase tracking-wider">Total Races</div>
+          </div>
+        </div>
+      </div>
+    </GlassCard>
   );
 }
+
+import { useRef } from "react";
 
 function CircuitsPageContent() {
   const searchParams = useSearchParams();
@@ -66,39 +175,39 @@ function CircuitsPageContent() {
   }, [season]);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[var(--color-bg-main)]">
       <main className="flex-1 pt-16">
         <Container size="2xl">
           {/* Hero Section */}
           <Section className="relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-b from-surface/50 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-accent-primary)]/10 via-transparent to-transparent" />
             <Container size="2xl">
-              <div className="text-center py-20 md:py-32">
-                <h1 className="text-display-lg md:text-display-xl font-heading font-black tracking-tight text-foreground mb-6">
+              <div className="text-center py-16 md:py-24 relative z-10">
+                <h1 className="font-display-bold text-display-xl md:text-display-2xl lg:text-display-3xl text-primary mb-6">
                   Circuits
                 </h1>
-                <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
+                <p className="text-body-lg md:text-heading-sm text-secondary max-w-3xl mx-auto mb-10">
                   From the streets of Monaco to the high-speed straights of Monza.
                   Explore every circuit that has hosted a Formula 1 World Championship Grand Prix.
                 </p>
-                <div className="mt-10 flex items-center justify-center gap-8 text-muted-foreground">
+                <div className="flex flex-wrap items-center justify-center gap-8 text-secondary">
                   <div className="flex items-center gap-2">
-                    <span className="text-2xl font-bold text-foreground">{circuits.length || "—"}</span>
-                    <span className="text-sm uppercase tracking-wider">Circuits</span>
+                    <span className="font-display-bold text-display-sm text-primary">{circuits.length || "—"}</span>
+                    <span className="text-micro font-medium uppercase tracking-wider">Circuits</span>
                   </div>
-                  <div className="w-px h-8 bg-border/50" />
+                  <div className="w-px h-8 bg-[var(--color-border-hairline)]" />
                   <div className="flex items-center gap-2">
-                    <span className="text-2xl font-bold text-foreground">
+                    <span className="font-display-bold text-display-sm text-primary">
                       {circuits.reduce((acc, c) => acc + c.totalRaces, 0) || "—"}
                     </span>
-                    <span className="text-sm uppercase tracking-wider">Total Races</span>
+                    <span className="text-micro font-medium uppercase tracking-wider">Total Races</span>
                   </div>
-                  <div className="w-px h-8 bg-border/50" />
+                  <div className="w-px h-8 bg-[var(--color-border-hairline)]" />
                   <div className="flex items-center gap-2">
-                    <span className="text-2xl font-bold text-foreground">
+                    <span className="font-display-bold text-display-sm text-primary">
                       {new Set(circuits.map((c) => c.countryCode)).size || "—"}
                     </span>
-                    <span className="text-sm uppercase tracking-wider">Countries</span>
+                    <span className="text-micro font-medium uppercase tracking-wider">Countries</span>
                   </div>
                 </div>
               </div>
@@ -106,7 +215,7 @@ function CircuitsPageContent() {
           </Section>
 
           {/* Filters */}
-          <Section background="surface" className="border-y border-border/50">
+          <Section className="bg-obsidian-900/50 border-y border-[var(--color-border-hairline)]">
             <Container size="2xl">
               <div className="flex flex-col md:flex-row gap-4 py-6">
                 <div className="flex-1 max-w-xs">
@@ -115,14 +224,14 @@ function CircuitsPageContent() {
                     type="search"
                     id="search"
                     placeholder="Search circuits..."
-                    className="w-full px-4 py-3 bg-background border border-border/50 rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent/50 transition-all"
+                    className="w-full px-4 py-3 glass rounded-xl text-primary placeholder:text-secondary focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-primary)]/50 transition-all"
                   />
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {["All", "Permanent", "Street", "Road"].map((type) => (
                     <button
                       key={type}
-                      className="px-4 py-2 bg-background border border-border/50 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:border-accent/50 transition-all"
+                      className="glass-link px-4 py-2 rounded-xl text-body-sm font-medium transition-all"
                     >
                       {type}
                     </button>
@@ -133,30 +242,35 @@ function CircuitsPageContent() {
           </Section>
 
           {/* Circuits Grid */}
-          <Section className="py-20">
+          <Section paddingY="xl">
             <Container size="2xl">
               {loading ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="circuits-grid">
                   {Array.from({ length: 8 }).map((_, i) => (
-                    <CircuitSkeleton key={i} />
+                    <GlassLoadingState key={i} variant="pulse" />
                   ))}
                 </div>
               ) : error ? (
-                <div className="text-center py-20 text-muted-foreground">
-                  <p>Error loading circuits: {error}</p>
-                </div>
+                <GlassErrorState
+                  title="Failed to Load Circuits"
+                  message={error}
+                  onRetry={() => window.location.reload()}
+                />
               ) : (
                 <>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="circuits-grid">
                     {circuits.map((circuit) => (
-                      <CircuitCard key={circuit.id} circuit={circuit} />
+                      <CircuitCard key={circuit.id} circuit={circuit} index={0} />
                     ))}
                   </div>
 
                   {circuits.length === 0 && (
-                    <div className="text-center py-20 text-muted-foreground">
-                      <p>No circuits found matching your criteria.</p>
-                    </div>
+                    <EmptyState
+                      illustration={<svg className="w-12 h-12 text-muted/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>}
+                      title="No Circuits Found"
+                      message="No circuits found matching your criteria."
+                      size="lg"
+                    />
                   )}
                 </>
               )}
@@ -174,37 +288,27 @@ export default function CircuitsPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-background">
+        <div className="min-h-screen bg-[var(--color-bg-main)]">
           <main className="flex-1 pt-16">
             <Container size="2xl">
               <Section className="relative overflow-hidden">
                 <Container size="2xl">
-                  <div className="text-center py-20 md:py-32 animate-pulse">
-                    <div className="h-12 w-3/4 bg-border/50 rounded mx-auto mb-6" />
-                    <div className="h-6 w-1/2 bg-border/50 rounded mx-auto" />
+                  <div className="text-center py-16 md:py-24 animate-pulse">
+                    <div className="h-12 w-3/4 bg-[var(--color-border-hairline)] rounded mx-auto mb-6" />
+                    <div className="h-6 w-1/2 bg-[var(--color-border-hairline)] rounded mx-auto" />
                   </div>
                 </Container>
               </Section>
-              <Section background="surface" className="border-y border-border/50">
+              <Section className="bg-obsidian-900/50 border-y border-[var(--color-border-hairline)]">
                 <Container size="2xl">
-                  <div className="h-20 bg-border/50 rounded-xl animate-pulse" />
+                  <div className="h-20 bg-[var(--color-border-hairline)] rounded-xl animate-pulse" />
                 </Container>
               </Section>
-              <Section className="py-20">
+              <Section paddingY="xl">
                 <Container size="2xl">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="circuits-grid">
                     {Array.from({ length: 8 }).map((_, i) => (
-                      <div
-                        key={i}
-                        className="bg-surface rounded-2xl border border-border/50 overflow-hidden animate-pulse"
-                      >
-                        <div className="aspect-video bg-gradient-to-br from-border/50 to-border/20" />
-                        <div className="p-4 space-y-3">
-                          <div className="h-5 w-3/4 bg-border/50 rounded" />
-                          <div className="h-4 w-1/2 bg-border/50 rounded" />
-                          <div className="h-4 w-1/3 bg-border/50 rounded" />
-                        </div>
-                      </div>
+                      <GlassLoadingState key={i} variant="pulse" />
                     ))}
                   </div>
                 </Container>
