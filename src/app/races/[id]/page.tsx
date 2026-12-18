@@ -211,7 +211,7 @@ function RacePageContent() {
         </Section>
 
         <Section paddingY="xl" background="surface">
-          <Container size="xl">
+          <Container size="2xl">
             <div className="text-center">
               <h2 className="text-display-sm font-heading font-bold text-foreground mb-4">
                 More Race Details

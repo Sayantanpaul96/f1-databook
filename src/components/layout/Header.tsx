@@ -55,10 +55,10 @@ export function Header() {
   return (
     <header
       className={cn(
-        "fixed top-0 left-0 right-0 z-sticky transition-all duration-base",
+        "fixed top-0 left-0 right-0 z-fixed transition-all duration-base",
         isScrolled
           ? "bg-background/95 backdrop-blur-md border-b border-default shadow-lg"
-          : "bg-transparent"
+          : "bg-background/80 backdrop-blur-md border-b border-default/50"
       )}
       role="banner"
     >

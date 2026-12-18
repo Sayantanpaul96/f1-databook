@@ -211,11 +211,11 @@ export default function HomePage() {
     return (
       <div className="min-h-screen bg-background">
         <main className="flex-1 pt-16">
-          <Container size="xl">
+          <Container size="2xl">
             <div className="animate-pulse space-y-12">
               <div className="h-48 bg-surface/50 rounded-2xl" />
               <Section paddingY="lg" background="surface">
-                <Container size="xl">
+                <Container size="2xl">
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                     {Array.from({ length: 4 }).map((_, i) => (
                       <StatSkeleton key={i} />
@@ -233,7 +233,7 @@ export default function HomePage() {
                 </Container>
               </Section>
               <Section paddingY="xl" background="surface">
-                <Container size="xl">
+                <Container size="2xl">
                   <div className="h-8 w-48 bg-border/50 rounded mb-6 mx-auto animate-pulse" />
                   <div className="space-y-4">
                     {Array.from({ length: 5 }).map((_, i) => (
@@ -252,7 +252,7 @@ export default function HomePage() {
                 </Container>
               </Section>
               <Section paddingY="xl" background="gradient">
-                <Container size="xl">
+                <Container size="2xl">
                   <div className="h-32 bg-surface/50 rounded-2xl" />
                 </Container>
               </Section>
@@ -268,7 +268,7 @@ export default function HomePage() {
     return (
       <div className="min-h-screen bg-background">
         <main className="flex-1 pt-16">
-          <Container size="xl">
+          <Container size="2xl">
             <div className="text-center py-20 text-muted-foreground">
               <p>Error loading homepage data: {error}</p>
             </div>
@@ -282,11 +282,11 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-background">
       <main className="flex-1 pt-16">
-        <Container size="xl">
+        <Container size="2xl">
           <HomeHero />
 
           <Section paddingY="lg" background="surface">
-            <Container size="xl">
+            <Container size="2xl">
               <HomeSeasonStats stats={data.seasonStats} />
             </Container>
           </Section>
@@ -298,7 +298,7 @@ export default function HomePage() {
           </Section>
 
           <Section paddingY="xl" background="surface">
-            <Container size="xl">
+            <Container size="2xl">
               <HomeChampionshipStandings
                 standings={data.driversStandings}
                 season={data.season}
@@ -313,7 +313,7 @@ export default function HomePage() {
           </Section>
 
           <Section paddingY="xl" background="gradient">
-            <Container size="xl">
+            <Container size="2xl">
               <HomeEditorial />
             </Container>
           </Section>

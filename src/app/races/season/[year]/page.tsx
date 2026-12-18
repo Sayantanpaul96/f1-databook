@@ -88,7 +88,7 @@ export default function RaceSeasonPage() {
         <main className="flex-1 pt-16">
           <Container size="2xl">
             <Section paddingY="xl" background="gradient">
-              <Container size="xl">
+              <Container size="2xl">
                 <div className="text-center max-w-3xl mx-auto">
                   <div className="h-12 w-3/4 bg-border/50 rounded mx-auto mb-6 animate-pulse" />
                   <div className="h-6 w-1/2 bg-border/50 rounded mx-auto animate-pulse" />
@@ -136,7 +136,7 @@ export default function RaceSeasonPage() {
         <Container size="2xl">
           {/* Races Hero */}
           <Section paddingY="xl" background="gradient">
-            <Container size="xl">
+            <Container size="2xl">
               <div className="text-center max-w-3xl mx-auto">
                 <h1 className="text-display-md font-heading font-black tracking-tight text-foreground mb-6">
                   {year} Race Results
@@ -168,7 +168,7 @@ export default function RaceSeasonPage() {
 
           {/* Other Seasons */}
           <Section paddingY="xl" background="surface">
-            <Container size="xl">
+            <Container size="2xl">
               <div className="text-center">
                 <h2 className="text-display-sm font-heading font-bold text-foreground mb-4">
                   Other Seasons

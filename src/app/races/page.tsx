@@ -79,7 +79,7 @@ function RacesPageContent() {
         <Container size="2xl">
           {/* Races Hero */}
           <Section paddingY="xl" background="gradient">
-            <Container size="xl">
+            <Container size="2xl">
               <div className="text-center max-w-3xl mx-auto">
                 <h1 className="text-display-md font-heading font-black tracking-tight text-foreground mb-6">
                   Race Results
@@ -121,7 +121,7 @@ function RacesPageContent() {
 
           {/* Past Seasons */}
           <Section paddingY="xl" background="surface">
-            <Container size="xl">
+            <Container size="2xl">
               <h2 className="text-display-sm font-heading font-bold text-foreground mb-8 text-center">
                 Historical Race Results
               </h2>
@@ -154,7 +154,7 @@ export default function RacesPage() {
           <main className="flex-1 pt-16">
             <Container size="2xl">
               <Section paddingY="xl" background="gradient">
-                <Container size="xl">
+                <Container size="2xl">
                   <div className="text-center max-w-3xl mx-auto animate-pulse">
                     <div className="h-12 w-3/4 bg-border/50 rounded mx-auto mb-6" />
                     <div className="h-6 w-1/2 bg-border/50 rounded mx-auto" />

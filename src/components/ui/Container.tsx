@@ -94,7 +94,7 @@ export const Section = forwardRef<HTMLElement, SectionProps>(
   (
     {
       className,
-      size = "xl",
+      size = "2xl",
       paddingY = "lg",
       paddingX = "md",
       background = "default",
